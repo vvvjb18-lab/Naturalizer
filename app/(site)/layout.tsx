@@ -1,9 +1,11 @@
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteShell } from "@/components/app-shell";
+import { getCurrentUser } from "@/lib/billing/session";
 
 export default function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const initialSignedIn = Boolean(getCurrentUser());
+
   return (
     <>
       <a
@@ -12,9 +14,7 @@ export default function SiteLayout({
       >
         跳至主要內容 / Skip to content
       </a>
-      <SiteHeader />
-      <main id="main-content">{children}</main>
-      <SiteFooter />
+      <SiteShell initialSignedIn={initialSignedIn}>{children}</SiteShell>
     </>
   );
 }

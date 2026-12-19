@@ -5,6 +5,7 @@ import {
   AlertCircle,
   ArrowRight,
   Clock3,
+  HelpCircle,
   Loader2,
   LockKeyhole,
   ShieldCheck,
@@ -218,6 +219,7 @@ export function DetectorClient() {
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState("");
   const [status, setStatus] = useState<UiStatus>("idle");
+  const [showGuide, setShowGuide] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<DetectorResult | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -472,48 +474,142 @@ export function DetectorClient() {
             ? copy.form.statusError
             : copy.form.statusIdle;
 
+  const isWorkspace = Boolean(user);
+  const sampleEssayParagraph =
+    "Artificial intelligence has fundamentally transformed contemporary academic workflows across higher education institutions. Moreover, it is imperative to delve into the nuanced interplay between technological innovation and institutional integrity when evaluating student writing. A 2024 survey of 412 Hong Kong undergraduates reported mixed attitudes toward automated writing feedback (Leung, 2024). While many students welcome structural clarity, faculty members continue to emphasize transparent authorship and critical reasoning in assessed coursework.";
+
   return (
-    <section className="border-b border-border/60 bg-muted/30">
-      <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-            {copy.page.eyebrow}
-          </p>
-          <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl md:text-6xl">
-            {copy.page.title}
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {copy.page.description}
-          </p>
-          <EngineStatusBar mode="detector" />
-        </div>
-
-        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {locale === "zh"
-              ? "防浪費點數提示：請上傳英文論文本體（建議 ≥150 字），不要上傳 Turnitin 報告 PDF 封面；若系統異常未能完成分析，扣除的點數將自動全額退回。"
-              : "Tip to save credits: upload your English paper body (150+ words recommended), not a Turnitin PDF report cover. Any failed run is automatically refunded in full."}
-          </span>
-        </div>
-
-        <div className="mt-8 grid gap-3 sm:grid-cols-3">
-          {copy.page.pillars.map((pillar) => (
-            <div
-              key={pillar.title}
-              className="rounded-xl border border-border bg-background/80 px-4 py-3.5 text-left"
-            >
-              <p className="text-xs font-semibold text-foreground">
-                {pillar.title}
-              </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                {pillar.body}
-              </p>
+    <section
+      className={cn(
+        isWorkspace
+          ? "min-h-full bg-background"
+          : "border-b border-border/60 bg-muted/30"
+      )}
+    >
+      {isWorkspace ? (
+        <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
+                {locale === "zh" ? "AI 風險預檢" : "AI Pre-screen"}
+              </h1>
+              <span className="hidden rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
+                {locale === "zh" ? "1 點 / 次 · 零入庫" : "1 cr / scan · Zero-repo"}
+              </span>
             </div>
-          ))}
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowGuide((prev) => !prev)}
+                className="h-8 gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{locale === "zh" ? "指標說明" : "Guide"}</span>
+              </Button>
+            </div>
+          </div>
         </div>
+      ) : null}
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]">
+      <div
+        className={cn(
+          "mx-auto w-full",
+          isWorkspace
+            ? "max-w-5xl px-4 py-6 sm:px-8"
+            : "max-w-6xl px-6 py-16 md:py-24"
+        )}
+      >
+        {isWorkspace ? (
+          showGuide ? (
+            <div className="mb-5 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold text-foreground">
+                  {copy.result.readMore}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  {copy.result.readMoreBody}
+                </p>
+                <div className="mt-3 space-y-2 border-t border-border pt-3">
+                  {[
+                    ["0%", copy.result.zeroDesc],
+                    ["<20%", copy.result.lowDesc],
+                    ["100%", copy.result.highDesc],
+                  ].map(([label, description]) => (
+                    <div key={label} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 w-11 shrink-0 rounded bg-muted px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums text-foreground">
+                        {label}
+                      </span>
+                      <span className="text-xs leading-relaxed text-muted-foreground">
+                        {description}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-border/70 bg-muted/30 p-4">
+                <div>
+                  <p className="text-xs font-semibold text-foreground">
+                    {copy.page.privacy}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {locale === "zh"
+                      ? "請上傳英文論文本體（建議 ≥150 字），不要上傳 Turnitin 報告 PDF 封面；若系統異常未能完成分析，扣除的點數將自動全額退回。"
+                      : "Upload your English paper body (150+ words recommended), not a Turnitin PDF cover. Any failed run is refunded in full."}
+                  </p>
+                </div>
+                <EngineStatusBar mode="detector" />
+              </div>
+            </div>
+          ) : null
+        ) : (
+          <>
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                {copy.page.eyebrow}
+              </p>
+              <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl md:text-6xl">
+                {copy.page.title}
+              </h1>
+              <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {copy.page.description}
+              </p>
+              <EngineStatusBar mode="detector" />
+            </div>
+
+            <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {locale === "zh"
+                  ? "防浪費點數提示：請上傳英文論文本體（建議 ≥150 字），不要上傳 Turnitin 報告 PDF 封面；若系統異常未能完成分析，扣除的點數將自動全額退回。"
+                  : "Tip to save credits: upload your English paper body (150+ words recommended), not a Turnitin PDF report cover. Any failed run is automatically refunded in full."}
+              </span>
+            </div>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {copy.page.pillars.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="rounded-xl border border-border bg-background/80 px-4 py-3.5 text-left"
+                >
+                  <p className="text-xs font-semibold text-foreground">
+                    {pillar.title}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    {pillar.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div
+          className={cn(
+            isWorkspace ? "mt-0" : "mt-8 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
+          )}
+        >
           <Card className="overflow-hidden shadow-none">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
               <div className="inline-flex rounded-lg bg-muted p-1">
@@ -672,11 +768,22 @@ export function DetectorClient() {
                     spellCheck={false}
                     className="min-h-[240px] w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-sm leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/20"
                   />
-                  <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+                  <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                     <span>
                       {text.length.toLocaleString()} {copy.form.chars}
                     </span>
-                    <span>300,000</span>
+                    <div className="flex items-center gap-3">
+                      {!text.trim() ? (
+                        <button
+                          type="button"
+                          onClick={() => setText(sampleEssayParagraph)}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {locale === "zh" ? "載入範例段落" : "Load sample"}
+                        </button>
+                      ) : null}
+                      <span>300,000</span>
+                    </div>
                   </div>
                 </div>
               )}
@@ -743,65 +850,69 @@ export function DetectorClient() {
             </div>
           </Card>
 
-          <div className="flex flex-col gap-4">
-            <Card className="p-5 shadow-none sm:p-6">
-              <h2 className="text-sm font-medium text-foreground">
-                {copy.result.readMore}
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                {copy.result.readMoreBody}
-              </p>
-              <div className="mt-4 space-y-3 border-t border-border pt-4">
-                {[
-                  ["0%", copy.result.zeroDesc],
-                  ["<20%", copy.result.lowDesc],
-                  ["100%", copy.result.highDesc],
-                ].map(([label, description]) => (
-                  <div key={label} className="flex items-start gap-3">
-                    <span className="mt-0.5 w-12 shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums text-foreground">
-                      {label}
-                    </span>
-                    <span className="text-xs leading-relaxed text-muted-foreground">
-                      {description}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            <Card className="border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:p-6">
-              <div className="flex items-start gap-3">
-                <ShieldCheck
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-xs font-medium text-foreground">
-                    {copy.page.privacy}
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                    {copy.page.serviceNote}
-                  </p>
-                  <Link
-                    href="/rewriter"
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    {copy.page.serviceCta}
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  </Link>
+          {!isWorkspace ? (
+            <div className="flex flex-col gap-4">
+              <Card className="p-5 shadow-none sm:p-6">
+                <h2 className="text-sm font-medium text-foreground">
+                  {copy.result.readMore}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {copy.result.readMoreBody}
+                </p>
+                <div className="mt-4 space-y-3 border-t border-border pt-4">
+                  {[
+                    ["0%", copy.result.zeroDesc],
+                    ["<20%", copy.result.lowDesc],
+                    ["100%", copy.result.highDesc],
+                  ].map(([label, description]) => (
+                    <div key={label} className="flex items-start gap-3">
+                      <span className="mt-0.5 w-12 shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums text-foreground">
+                        {label}
+                      </span>
+                      <span className="text-xs leading-relaxed text-muted-foreground">
+                        {description}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            </Card>
-          </div>
+              </Card>
+
+              <Card className="border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:p-6">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-xs font-medium text-foreground">
+                      {copy.page.privacy}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                      {copy.page.serviceNote}
+                    </p>
+                    <Link
+                      href="/rewriter"
+                      className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      {copy.page.serviceCta}
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          ) : null}
         </div>
 
         {result ? (
-          <div ref={resultRef} className="mt-10 scroll-mt-24">
+          <div ref={resultRef} className="mt-8 scroll-mt-24">
             <div className="mb-4">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-                02 — AUDIT RESULT
-              </p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              {!isWorkspace ? (
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  02 — AUDIT RESULT
+                </p>
+              ) : null}
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {copy.result.title}
               </h2>
             </div>
@@ -811,7 +922,7 @@ export function DetectorClient() {
               locale={locale}
             />
           </div>
-        ) : (
+        ) : !isWorkspace ? (
           <div className="mt-12">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -857,7 +968,7 @@ export function DetectorClient() {
               isSample
             />
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

@@ -258,29 +258,63 @@ export function BillingClient() {
   const user = data?.user ?? null;
   const packs = data?.packs ?? [];
 
+  const isWorkspace = Boolean(user);
+
   return (
-    <section className="border-b border-border/60 bg-muted/30">
-      <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1 text-xs font-medium text-primary">
-            <Coins className="h-3.5 w-3.5" aria-hidden="true" />
-            {zh
-              ? data?.billingEnforced
-                ? "點數錢包 · 一次買斷不續費"
-                : "臨時測試期免費 · 點數系統已就緒"
-              : data?.billingEnforced
-                ? "Credits Wallet · One-time top-up"
-                : "Free during testing · Credits system ready"}
+    <section
+      className={cn(
+        isWorkspace
+          ? "min-h-full bg-background"
+          : "border-b border-border/60 bg-muted/30"
+      )}
+    >
+      {isWorkspace ? (
+        <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
+                {zh ? "點數儲值與邀請優惠" : "Credits & Referrals"}
+              </h1>
+              <span className="hidden rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
+                {zh
+                  ? "一次買斷不續費 · 1 點預檢 / 5 點改寫"
+                  : "One-time top-up · 1 cr detect / 5 cr rewrite"}
+              </span>
+            </div>
           </div>
-          <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            {zh ? "點數儲值與邀請優惠" : "Credits & Referral Rewards"}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {zh
-              ? "不按字數跳錶：1 點＝1 次全篇 Turnitin 逐句高亮預檢，5 點＝1 篇全自動降 AI 改寫（未達 <20% 自動退點保障）。支援 Apple Pay、信用卡、Alipay、WeChat Pay 與兌換碼。"
-              : "Flat per-action credits (no per-word metering): 1 credit = 1 full highlighted Turnitin pre-screen, 5 credits = 1 full automated rewrite (auto-refund protected). Supports Apple Pay, Cards, Alipay, WeChat Pay & redeem codes."}
-          </p>
         </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "mx-auto w-full",
+          isWorkspace
+            ? "max-w-5xl px-4 py-6 sm:px-8"
+            : "max-w-6xl px-6 py-16 md:py-24"
+        )}
+      >
+        {!isWorkspace ? (
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1 text-xs font-medium text-primary">
+              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+              {zh
+                ? data?.billingEnforced
+                  ? "點數錢包 · 一次買斷不續費"
+                  : "臨時測試期免費 · 點數系統已就緒"
+                : data?.billingEnforced
+                  ? "Credits Wallet · One-time top-up"
+                  : "Free during testing · Credits system ready"}
+            </div>
+            <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+              {zh ? "點數儲值與邀請優惠" : "Credits & Referral Rewards"}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {zh
+                ? "不按字數跳錶：1 點＝1 次全篇 Turnitin 逐句高亮預檢，5 點＝1 篇全自動降 AI 改寫（未達 <20% 自動退點保障）。支援 Apple Pay、信用卡、Alipay、WeChat Pay 與兌換碼。"
+                : "Flat per-action credits (no per-word metering): 1 credit = 1 full highlighted Turnitin pre-screen, 5 credits = 1 full automated rewrite (auto-refund protected). Supports Apple Pay, Cards, Alipay, WeChat Pay & redeem codes."}
+            </p>
+          </div>
+        ) : null}
 
         {loading ? (
           <div className="mt-12 flex justify-center py-12">

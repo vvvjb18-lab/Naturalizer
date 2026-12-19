@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock3,
   Download,
+  HelpCircle,
   Loader2,
   RotateCcw,
   ShieldCheck,
@@ -127,6 +128,7 @@ export function RewriterClient() {
   const [result, setResult] = useState<RewriterSummary | null>(null);
   const [refundedCredits, setRefundedCredits] = useState(0);
   const [savedFileName, setSavedFileName] = useState<string | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -390,38 +392,133 @@ export function RewriterClient() {
 
   const outcome = result ? rewriterOutcome(result) : null;
   const activeStageIdx = stageIndex(stage);
+  const isWorkspace = Boolean(user);
 
   return (
-    <section className="border-b border-border/60 bg-muted/30">
-      <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-              {copy.page.eyebrow}
-            </p>
-            <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
-              {copy.page.badge}
-            </span>
+    <section
+      className={cn(
+        isWorkspace
+          ? "min-h-full bg-background"
+          : "border-b border-border/60 bg-muted/30"
+      )}
+    >
+      {isWorkspace ? (
+        <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
+                {locale === "zh" ? "自動降 AI 改寫" : "Auto Rewriter"}
+              </h1>
+              <span className="hidden rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 sm:inline-flex">
+                {locale === "zh"
+                  ? "5 點 / 篇 · 未達 <20% 自動退點"
+                  : "5 cr / paper · Auto-refund protected"}
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowGuide((prev) => !prev)}
+              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{locale === "zh" ? "流程與規則" : "How it works"}</span>
+            </Button>
           </div>
-          <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl md:text-6xl">
-            {copy.page.title}
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {copy.page.description}
-          </p>
-          <EngineStatusBar mode="rewriter" />
         </div>
+      ) : null}
 
-        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {locale === "zh"
-              ? "防浪費點數提示：請上傳英文論文本體（DOCX / TXT，50–1,200 字）；標題、表格與參考文獻會自動跳過不改。若後端報錯，扣除的點數將自動全額退回。"
-              : "Tip to save credits: upload your English draft body (DOCX / TXT, 50–1,200 words). Headings, tables, and references are skipped automatically, and any failed run is refunded in full."}
-          </span>
-        </div>
+      <div
+        className={cn(
+          "mx-auto w-full",
+          isWorkspace
+            ? "max-w-5xl px-4 py-6 sm:px-8"
+            : "max-w-6xl px-6 py-16 md:py-24"
+        )}
+      >
+        {isWorkspace ? (
+          showGuide ? (
+            <div className="mb-5 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold text-foreground">
+                  {copy.flow.title}
+                </p>
+                <ol className="mt-3 space-y-2.5 border-t border-border pt-3">
+                  {copy.flow.steps.map((step, index) => (
+                    <li key={step.title} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-muted text-[10px] font-semibold tabular-nums text-foreground">
+                        0{index + 1}
+                      </span>
+                      <div>
+                        <p className="text-xs font-medium text-foreground">
+                          {step.title}
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                          {step.description}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-border/70 bg-muted/30 p-4">
+                <div>
+                  <p className="text-xs font-semibold text-foreground">
+                    {copy.flow.guardsTitle}
+                  </p>
+                  <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-muted-foreground">
+                    {copy.flow.guards.map((guard) => (
+                      <li key={guard} className="flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <span>{guard}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <EngineStatusBar mode="rewriter" />
+              </div>
+            </div>
+          ) : null
+        ) : (
+          <>
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2">
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  {copy.page.eyebrow}
+                </p>
+                <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
+                  {copy.page.badge}
+                </span>
+              </div>
+              <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl md:text-6xl">
+                {copy.page.title}
+              </h1>
+              <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {copy.page.description}
+              </p>
+              <EngineStatusBar mode="rewriter" />
+            </div>
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]">
+            <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {locale === "zh"
+                  ? "防浪費點數提示：請上傳英文論文本體（DOCX / TXT，50–1,200 字）；標題、表格與參考文獻會自動跳過不改。若後端報錯，扣除的點數將自動全額退回。"
+                  : "Tip to save credits: upload your English draft body (DOCX / TXT, 50–1,200 words). Headings, tables, and references are skipped automatically, and any failed run is refunded in full."}
+              </span>
+            </div>
+          </>
+        )}
+
+        <div
+          className={cn(
+            isWorkspace ? "mt-0" : "mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
+          )}
+        >
           <Card className="overflow-hidden shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-6">
               <h2 className="text-sm font-medium text-foreground">
@@ -704,55 +801,57 @@ export function RewriterClient() {
             </div>
           </Card>
 
-          <div className="flex flex-col gap-4">
-            <Card className="p-5 shadow-none sm:p-6">
-              <h2 className="text-sm font-medium text-foreground">
-                {copy.flow.title}
-              </h2>
-              <ol className="mt-4 space-y-3.5 border-t border-border pt-4">
-                {copy.flow.steps.map((step, index) => (
-                  <li key={step.title} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold tabular-nums text-foreground">
-                      0{index + 1}
-                    </span>
-                    <div>
-                      <p className="text-xs font-medium text-foreground">
-                        {step.title}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                        {step.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Card>
+          {!isWorkspace ? (
+            <div className="flex flex-col gap-4">
+              <Card className="p-5 shadow-none sm:p-6">
+                <h2 className="text-sm font-medium text-foreground">
+                  {copy.flow.title}
+                </h2>
+                <ol className="mt-4 space-y-3.5 border-t border-border pt-4">
+                  {copy.flow.steps.map((step, index) => (
+                    <li key={step.title} className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold tabular-nums text-foreground">
+                        0{index + 1}
+                      </span>
+                      <div>
+                        <p className="text-xs font-medium text-foreground">
+                          {step.title}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          {step.description}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
 
-            <Card className="border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:p-6">
-              <div className="flex items-start gap-3">
-                <ShieldCheck
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-xs font-medium text-foreground">
-                    {copy.flow.guardsTitle}
-                  </p>
-                  <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-muted-foreground">
-                    {copy.flow.guards.map((guard) => (
-                      <li key={guard} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
-                          aria-hidden="true"
-                        />
-                        <span>{guard}</span>
-                      </li>
-                    ))}
-                  </ul>
+              <Card className="border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:p-6">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-xs font-medium text-foreground">
+                      {copy.flow.guardsTitle}
+                    </p>
+                    <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-muted-foreground">
+                      {copy.flow.guards.map((guard) => (
+                        <li key={guard} className="flex items-start gap-2">
+                          <Check
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          <span>{guard}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          </div>
+              </Card>
+            </div>
+          ) : null}
         </div>
 
         {result && outcome ? (

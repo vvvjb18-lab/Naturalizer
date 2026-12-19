@@ -145,8 +145,19 @@ export function AccountClient() {
   }
 
   return (
-    <section className="border-b border-border/60 bg-muted/30">
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-6 py-12 md:py-16">
+    <section className="min-h-full bg-background">
+      <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
+          <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
+            {zh ? "個人中心與紀錄" : "Account & History"}
+          </h1>
+          <span className="hidden text-xs text-muted-foreground sm:inline">
+            {zh ? "0 入庫私隱保護中" : "Zero-repo privacy active"}
+          </span>
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-8">
         {/* Profile Hero Card */}
         <Card className="p-6 shadow-none sm:p-7">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
