@@ -236,7 +236,23 @@ export function DetectorClient() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]">
+        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          {copy.page.pillars.map((pillar) => (
+            <div
+              key={pillar.title}
+              className="rounded-xl border border-border bg-background/80 px-4 py-3.5 text-left"
+            >
+              <p className="text-xs font-semibold text-foreground">
+                {pillar.title}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                {pillar.body}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]">
           <Card className="overflow-hidden shadow-none">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
               <div className="inline-flex rounded-lg bg-muted p-1">

@@ -182,14 +182,14 @@ export interface PricingPlanMeta {
   words: number;
   checks: number;
   featured: boolean;
-  href: "/detector" | "/rewriter";
+  href: "/billing" | "/detector" | "/rewriter";
 }
 
 /**
  * Planned launch packages structured with ethical decoy pricing:
- * - check_pack (HK$9): low-barrier entry (5 AI checks)
- * - single_rewrite (HK$19): decoy (1,500w rewrite + 1 check)
- * - semester_pass (HK$29): hero bestseller (4,500w + 10 checks — 3x words for +HK$10)
+ * - check_pack (HK$9): low-barrier entry (10 credits)
+ * - single_rewrite (HK$19): decoy (20 credits)
+ * - semester_pass (HK$29): hero bestseller (55 credits + 5 first-topup bonus)
  */
 export const PRICING_PLANS: readonly PricingPlanMeta[] = [
   {
@@ -198,7 +198,7 @@ export const PRICING_PLANS: readonly PricingPlanMeta[] = [
     words: 0,
     checks: 5,
     featured: false,
-    href: "/detector",
+    href: "/billing",
   },
   {
     id: "single_rewrite",
@@ -206,7 +206,7 @@ export const PRICING_PLANS: readonly PricingPlanMeta[] = [
     words: 1500,
     checks: 1,
     featured: false,
-    href: "/rewriter",
+    href: "/billing",
   },
   {
     id: "semester_pass",
@@ -214,7 +214,7 @@ export const PRICING_PLANS: readonly PricingPlanMeta[] = [
     words: 4500,
     checks: 10,
     featured: true,
-    href: "/rewriter",
+    href: "/billing",
   },
 ] as const;
 

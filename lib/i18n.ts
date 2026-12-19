@@ -93,16 +93,16 @@ const zh = {
     title: "一杯凍檸茶價錢，省去月費綁約。",
     description:
       "臨時測試期間全面 HK$0 免費體驗。以下為正式上線計劃定價（港幣），全部一次買斷、180 日有效、絕不自動續費。",
-    testBanner: "臨時測試期間全面 HK$0 免費體驗 · 暫不收款（改寫單次上限 1,200 字）",
-    testPriceTag: "測試期 HK$0",
+    testBanner: "點數儲值已開放 · 一次買斷不自動續費（開戶即送免費體驗點數）",
+    testPriceTag: "一次買斷",
     plans: {
       check_pack: {
         name: "快檢包",
         badge: "交稿前必備",
-        unitAnchor: "平均 HK$1.8 / 次",
-        allowance: "5 次 AI 風險預檢（每次 ≤2,000 字）",
+        unitAnchor: "10 點 · 平均 HK$0.9 / 次",
+        allowance: "10 次 AI 風險預檢，或 1 篇 800 字改寫＋2 次預檢",
         validity: "180 日有效 · 不自動續費",
-        cta: "免費試用預檢",
+        cta: "立即儲值 HK$9",
         bullets: [
           "本地多模型集成，10–30 秒出結果",
           "估算 Turnitin <20% 機率",
@@ -112,10 +112,10 @@ const zh = {
       single_rewrite: {
         name: "單篇改寫",
         badge: "",
-        unitAnchor: "HK$19 / 篇",
-        allowance: "1,500 字自動降 AI 改寫＋前後預檢",
+        unitAnchor: "20 點 · HK$19 / 篇",
+        allowance: "1 篇 1,500 字自動降 AI 改寫＋5 次預檢",
         validity: "180 日有效 · 不自動續費",
-        cta: "免費試用改寫",
+        cta: "立即儲值 HK$19",
         bullets: [
           "只改高風險段落，保留原意",
           "鎖定數字、APA 引用與 Word 排版",
@@ -124,11 +124,11 @@ const zh = {
       },
       semester_pass: {
         name: "學期通關包",
-        badge: "最抵推薦 · 省 49%",
-        unitAnchor: "低至 HK$9.7 / 篇",
-        allowance: "4,500 字自由拆分（約 3 篇）＋送 10 次預檢",
+        badge: "最抵推薦 · 首充送 5 點",
+        unitAnchor: "55 點（首充 60 點）· 低至 HK$9.7 / 篇",
+        allowance: "約 3 篇 1,500 字論文＋10 次 AI 預檢",
         validity: "180 日有效（跨學期）· 不自動續費",
-        cta: "立即免費體驗",
+        cta: "立即儲值 HK$29",
         bullets: [
           "加 HK$10 即享 3 倍字數額度（4,500 字）",
           "額外附送 10 次 AI 預檢（價值 HK$18）",
@@ -520,16 +520,16 @@ const en: Dictionary = {
     description:
       "HK$0 during temporary testing. Planned launch packs below are one-time HKD purchases, valid 180 days, never auto-renewing.",
     testBanner:
-      "HK$0 during temporary testing · No payment taken (rewriter cap 1,200 words)",
-    testPriceTag: "HK$0 in test",
+      "Credits top-up is live · One-time packs, no auto-renew (free welcome credits on sign-up)",
+    testPriceTag: "One-time",
     plans: {
       check_pack: {
         name: "Quick Check Pack",
         badge: "Pre-Submit",
-        unitAnchor: "HK$1.8 / check",
-        allowance: "5 AI risk pre-screens (≤2,000 words each)",
+        unitAnchor: "10 credits · HK$0.9 / check",
+        allowance: "10 AI pre-screens, or one 800w rewrite + 2 checks",
         validity: "Valid 180 days · No auto-renew",
-        cta: "Try Pre-screen Free",
+        cta: "Top up HK$9",
         bullets: [
           "Local multi-model ensemble in 10–30s",
           "Estimates Turnitin <20% probability",
@@ -539,10 +539,10 @@ const en: Dictionary = {
       single_rewrite: {
         name: "Single Essay",
         badge: "",
-        unitAnchor: "HK$19 / essay",
-        allowance: "1,500-word automated rewrite + checks",
+        unitAnchor: "20 credits · HK$19 / essay",
+        allowance: "One 1,500-word rewrite + 5 AI checks",
         validity: "Valid 180 days · No auto-renew",
-        cta: "Try Rewriter Free",
+        cta: "Top up HK$19",
         bullets: [
           "Rewrites high-risk paragraphs only",
           "Locks numbers, APA & Word layout",
@@ -551,11 +551,11 @@ const en: Dictionary = {
       },
       semester_pass: {
         name: "Semester Pass",
-        badge: "Best Value · Save 49%",
-        unitAnchor: "From HK$9.7 / essay",
-        allowance: "4,500 words (split across ~3 essays) + 10 checks",
+        badge: "Best Value · +5 First Top-up",
+        unitAnchor: "55 credits (60 first time) · ~HK$9.7 / essay",
+        allowance: "~3 essays (1,500w each) + 10 AI checks",
         validity: "Valid 180 days · No auto-renew",
-        cta: "Try Free Now",
+        cta: "Top up HK$29",
         bullets: [
           "Just +HK$10 unlocks 3× word quota (4,500w)",
           "Bonus 10 free AI pre-screens (worth HK$18)",
