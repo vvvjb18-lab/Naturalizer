@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
-  CheckCircle2,
   Clock3,
   Loader2,
   LockKeyhole,
@@ -21,6 +20,7 @@ import {
   type DragEvent,
 } from "react";
 
+import { DetectorResultPanel } from "@/components/detector/detector-result-panel";
 import { EngineStatusBar } from "@/components/engine-status-bar";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
@@ -29,11 +29,8 @@ import { copyFor } from "@/lib/detector-copy";
 import {
   DETECTOR_ACCEPT,
   DETECTOR_MAX_BYTES,
-  detectorBandLabel,
-  detectorVerdict,
   extensionOf,
   formatBytes,
-  formatProbability,
   type DetectorJob,
   type DetectorResult,
 } from "@/lib/detector";
@@ -41,6 +38,52 @@ import { cn } from "@/lib/utils";
 
 type Mode = "file" | "text";
 type UiStatus = "idle" | "queued" | "running" | "done" | "error";
+type SampleKey = "safe" | "borderline" | "high";
+
+const SAMPLE_RESULTS: Record<SampleKey, DetectorResult> = {
+  safe: {
+    p_turnitin_0: 0.68,
+    p_turnitin_lt20: 0.86,
+    p_turnitin_1_19: 0.18,
+    p_turnitin_20_99: 0.12,
+    p_turnitin_100: 0.02,
+    v2_score: 11,
+    v2_band: "low",
+    raw_p90: 14.2,
+    words: 1180,
+    n_sentences: 54,
+    model: "tri_prob_agent/multi_core2_lite_clean",
+    note: "sample",
+  },
+  borderline: {
+    p_turnitin_0: 0.21,
+    p_turnitin_lt20: 0.45,
+    p_turnitin_1_19: 0.24,
+    p_turnitin_20_99: 0.48,
+    p_turnitin_100: 0.07,
+    v2_score: 38,
+    v2_band: "borderline",
+    raw_p90: 44.5,
+    words: 1240,
+    n_sentences: 58,
+    model: "tri_prob_agent/multi_core2_lite_clean",
+    note: "sample",
+  },
+  high: {
+    p_turnitin_0: 0.02,
+    p_turnitin_lt20: 0.11,
+    p_turnitin_1_19: 0.09,
+    p_turnitin_20_99: 0.37,
+    p_turnitin_100: 0.52,
+    v2_score: 79,
+    v2_band: "high",
+    raw_p90: 88.6,
+    words: 1090,
+    n_sentences: 49,
+    model: "tri_prob_agent/multi_core2_lite_clean",
+    note: "sample",
+  },
+};
 
 /**
  * Public detector form. The heavy inference runs on a separate API; this
@@ -59,6 +102,7 @@ export function DetectorClient() {
   const [result, setResult] = useState<DetectorResult | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [sampleKey, setSampleKey] = useState<SampleKey>("borderline");
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -210,7 +254,6 @@ export function DetectorClient() {
     }
   }
 
-  const verdict = result ? detectorVerdict(result) : null;
   const statusText =
     status === "queued"
       ? copy.form.statusQueued
@@ -513,196 +556,67 @@ export function DetectorClient() {
 
         {result ? (
           <div ref={resultRef} className="mt-10 scroll-mt-24">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="mb-4">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                02 — AUDIT RESULT
+              </p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                {copy.result.title}
+              </h2>
+            </div>
+            <DetectorResultPanel
+              result={result}
+              elapsed={elapsed}
+              locale={locale}
+            />
+          </div>
+        ) : (
+          <div className="mt-12">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-                  02 — RESULT
+                  {locale === "zh" ? "報告範例預覽" : "SAMPLE REPORT PREVIEW"}
                 </p>
-                <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                  {copy.result.title}
+                <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                  {locale === "zh"
+                    ? "先看看三種結果長甚麼樣（安全時我們會主動叫你不要改寫）"
+                    : "Preview all three outcomes (we advise against rewriting when safe)"}
                 </h2>
               </div>
-              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                {copy.result.time} {elapsed} {copy.result.seconds}
-              </p>
-            </div>
-
-            <div
-              className={cn(
-                "mt-4 flex items-start gap-3 rounded-xl border px-4 py-3.5",
-                verdict === "high"
-                  ? "border-destructive/20 bg-destructive/5"
-                  : verdict === "low"
-                    ? "border-primary/15 bg-primary/5"
-                    : "border-border bg-muted/40"
-              )}
-            >
-              <span
-                className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold",
-                  verdict === "high"
-                    ? "bg-destructive text-destructive-foreground"
-                    : "bg-foreground text-background"
-                )}
-              >
-                {verdict === "high" ? "!" : verdict === "low" ? "↓" : "~"}
-              </span>
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  {verdict === "high"
-                    ? copy.result.verdictHigh
-                    : verdict === "low"
-                      ? copy.result.verdictLow
-                      : copy.result.verdictMid}
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  {verdict === "high"
-                    ? copy.result.verdictHighText
-                    : verdict === "low"
-                      ? copy.result.verdictLowText
-                      : copy.result.verdictMidText}
-                </p>
+              <div className="inline-flex rounded-full border border-border bg-background p-1 text-xs">
+                {(
+                  [
+                    ["safe", locale === "zh" ? "🟢 安全區" : "🟢 Safe"],
+                    [
+                      "borderline",
+                      locale === "zh" ? "🟡 50/50 邊界" : "🟡 50/50 Borderline",
+                    ],
+                    ["high", locale === "zh" ? "🔴 高風險" : "🔴 High Risk"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSampleKey(key)}
+                    className={cn(
+                      "rounded-full px-3 py-1 font-medium transition-colors",
+                      sampleKey === key
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
-
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {[
-                {
-                  key: "zero",
-                  tag: copy.result.zero,
-                  sub: copy.result.zeroSub,
-                  value: result.p_turnitin_0,
-                  desc: copy.result.zeroDesc,
-                  color: "bg-primary",
-                },
-                {
-                  key: "low",
-                  tag: copy.result.low,
-                  sub: copy.result.lowSub,
-                  value: result.p_turnitin_lt20,
-                  desc: copy.result.lowDesc,
-                  color: "bg-blue-600",
-                },
-                {
-                  key: "high",
-                  tag: copy.result.high,
-                  sub: copy.result.highSub,
-                  value: result.p_turnitin_100,
-                  desc: copy.result.highDesc,
-                  color: "bg-destructive",
-                },
-              ].map((item) => (
-                <Card key={item.key} className="p-5 shadow-none">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-foreground">
-                      {item.tag}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {item.sub}
-                    </span>
-                  </div>
-                  <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight text-foreground">
-                    {formatProbability(item.value)}
-                  </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {item.desc}
-                  </p>
-                  <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={cn("h-full rounded-full", item.color)}
-                      style={{
-                        width: `${Math.max(
-                          item.value > 0 ? 1 : 0,
-                          Math.min(100, item.value * 100)
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                </Card>
-              ))}
-            </div>
-
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Card className="p-4 shadow-none">
-                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  {copy.result.midLow}
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-                  {formatProbability(result.p_turnitin_1_19)}
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  {copy.result.midLowNote}
-                </p>
-              </Card>
-              <Card className="p-4 shadow-none">
-                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  {copy.result.midHigh}
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-                  {formatProbability(result.p_turnitin_20_99)}
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  {copy.result.midHighNote}
-                </p>
-              </Card>
-              <Card className="p-4 shadow-none">
-                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  {copy.result.v2}
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-                  {result.v2_score}
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  {detectorBandLabel(result.v2_band, locale)}
-                </p>
-              </Card>
-              <Card className="p-4 shadow-none">
-                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  {copy.result.length}
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-                  {result.words.toLocaleString()} {copy.form.chars}
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  {result.n_sentences.toLocaleString()} {copy.result.sentences}
-                </p>
-              </Card>
-            </div>
-
-            <Card className="mt-4 flex flex-col items-start justify-between gap-4 border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:flex-row sm:items-center sm:p-6">
-              <div className="flex items-start gap-3">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {copy.result.cta}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {copy.result.ctaBody}
-                  </p>
-                </div>
-              </div>
-              <Button asChild className="shrink-0 rounded-full">
-                <Link href="/rewriter">
-                  {copy.result.ctaButton}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </Card>
-
-            <details className="mt-4 rounded-xl border border-border bg-background px-4 py-3">
-              <summary className="cursor-pointer text-xs font-medium text-foreground">
-                {copy.result.readMore}
-              </summary>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                {copy.result.readMoreBody}
-              </p>
-            </details>
+            <DetectorResultPanel
+              result={SAMPLE_RESULTS[sampleKey]}
+              locale={locale}
+              isSample
+            />
           </div>
-        ) : null}
+        )}
       </div>
     </section>
   );
