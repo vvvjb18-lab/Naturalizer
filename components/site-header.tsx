@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ExternalLink, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Coins, ExternalLink, MessageCircle } from "lucide-react";
 
 import { useSite } from "@/components/providers";
 import { LanguageToggle, ThemeToggle } from "@/components/site-controls";
@@ -16,6 +17,22 @@ import { CAROUSELL_LISTING_URL, WHATSAPP_URL } from "@/lib/site";
  */
 export function SiteHeader() {
   const { copy, locale } = useSite();
+  const [credits, setCredits] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/billing/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { user?: { credits?: number } | null } | null) => {
+        if (active && data?.user && typeof data.user.credits === "number") {
+          setCredits(data.user.credits);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const links = [
     { href: "/rewriter", label: rewriterCopy[locale].nav },
@@ -70,6 +87,16 @@ export function SiteHeader() {
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
           </a>
+          {credits !== null ? (
+            <Link
+              href="/billing"
+              className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-primary transition-colors hover:bg-primary/15"
+              title={locale === "zh" ? "查看點數餘額" : "View credit balance"}
+            >
+              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+              {credits} {locale === "zh" ? "點" : "cr"}
+            </Link>
+          ) : null}
           <LanguageToggle />
           <ThemeToggle />
           <Button asChild size="sm" className="rounded-full px-3 sm:px-4">

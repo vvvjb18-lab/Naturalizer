@@ -51,6 +51,47 @@ interface ErrorPayload {
   max?: number;
 }
 
+const REWRITER_STORAGE_KEY = "nat_rewriter_state_v1";
+const REWRITER_STATE_TTL_MS = 55 * 60_000;
+
+interface SavedRewriterState {
+  jobId: string;
+  fileName: string;
+  startedAt: number;
+  status: UiStatus;
+  elapsed: number;
+  result: RewriterSummary | null;
+  refundedCredits: number;
+  savedAt: number;
+}
+
+function readSavedRewriter(): SavedRewriterState | null {
+  try {
+    const raw = window.localStorage.getItem(REWRITER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedRewriterState;
+    if (!parsed?.jobId || Date.now() - (parsed.savedAt || 0) > REWRITER_STATE_TTL_MS) {
+      window.localStorage.removeItem(REWRITER_STORAGE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedRewriter(state: SavedRewriterState | null) {
+  try {
+    if (!state) {
+      window.localStorage.removeItem(REWRITER_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(REWRITER_STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function formatTail(value: number | null | undefined) {
   if (value == null || !Number.isFinite(Number(value))) return "—";
   return `${Number(value).toFixed(1)}%`;
@@ -83,14 +124,50 @@ export function RewriterClient() {
   const [elapsed, setElapsed] = useState(0);
   const [result, setResult] = useState<RewriterSummary | null>(null);
   const [refundedCredits, setRefundedCredits] = useState(0);
+  const [savedFileName, setSavedFileName] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startedRef = useRef(0);
+  const pollFailCountRef = useRef(0);
   const resultRef = useRef<HTMLDivElement>(null);
 
   const busy =
     status === "uploading" || status === "queued" || status === "running";
+
+  // Warn before accidental tab close or reload while a rewrite is running
+  useEffect(() => {
+    if (!busy) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [busy]);
+
+  // Restore active job or recent completed result across page reloads
+  useEffect(() => {
+    const saved = readSavedRewriter();
+    if (!saved) return;
+    setJobId(saved.jobId);
+    setSavedFileName(saved.fileName || null);
+    startedRef.current = saved.startedAt || Date.now();
+    setElapsed(
+      saved.status === "done"
+        ? saved.elapsed
+        : Math.max(0, Math.floor((Date.now() - (saved.startedAt || Date.now())) / 1000))
+    );
+    if (saved.status === "done" && saved.result) {
+      setResult(saved.result);
+      setRefundedCredits(saved.refundedCredits || 0);
+      setStatus("done");
+    } else if (saved.status === "queued" || saved.status === "running") {
+      setStatus(saved.status);
+      poll(saved.jobId, saved.fileName || "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!busy) return;
@@ -150,7 +227,9 @@ export function RewriterClient() {
 
   function resetAll() {
     if (pollRef.current) clearTimeout(pollRef.current);
+    writeSavedRewriter(null);
     setFile(null);
+    setSavedFileName(null);
     setStatus("idle");
     setError("");
     setJobId(null);
@@ -198,16 +277,28 @@ export function RewriterClient() {
       }
 
       setJobId(payload.job_id);
+      setSavedFileName(file.name);
       setPosition(payload.position ?? 0);
       setStatus("queued");
-      poll(payload.job_id);
+      pollFailCountRef.current = 0;
+      writeSavedRewriter({
+        jobId: payload.job_id,
+        fileName: file.name,
+        startedAt: startedRef.current,
+        status: "queued",
+        elapsed: 0,
+        result: null,
+        refundedCredits: 0,
+        savedAt: Date.now(),
+      });
+      poll(payload.job_id, file.name);
     } catch {
       setStatus("error");
       setError(copy.errors.detector_unreachable);
     }
   }
 
-  async function poll(id: string) {
+  async function poll(id: string, activeFileName = "") {
     try {
       const response = await fetch(`/api/rewriter/jobs/${id}`, {
         cache: "no-store",
@@ -218,38 +309,76 @@ export function RewriterClient() {
         | null;
 
       if (!response.ok || !payload) {
-        setStatus("error");
-        setError(resolveError(payload?.error || "generic", payload));
-        return;
+        if (response.status === 404) {
+          writeSavedRewriter(null);
+          setStatus("error");
+          setError(resolveError(payload?.error || "job_not_found", payload));
+          return;
+        }
+        throw new Error(payload?.error || "generic");
       }
 
+      pollFailCountRef.current = 0;
       setStage(payload.stage ?? null);
       setStageInfo(payload.stage_info ?? {});
       setPosition(payload.position ?? 0);
 
       if (payload.status === "done" && payload.result) {
+        const finalElapsed = Math.round(payload.elapsed || 0);
+        const refund = Number(payload.guarantee_refund ?? 0);
         setResult(payload.result);
-        setRefundedCredits(Number(payload.guarantee_refund ?? 0));
-        setElapsed(Math.round(payload.elapsed || 0));
+        setRefundedCredits(refund);
+        setElapsed(finalElapsed);
         setStatus("done");
+        writeSavedRewriter({
+          jobId: id,
+          fileName: activeFileName || savedFileName || "",
+          startedAt: startedRef.current,
+          status: "done",
+          elapsed: finalElapsed,
+          result: payload.result,
+          refundedCredits: refund,
+          savedAt: Date.now(),
+        });
         return;
       }
 
       if (payload.status === "error") {
+        writeSavedRewriter(null);
         setStatus("error");
         setError(resolveError(payload.error || "rewrite_failed", payload));
         return;
       }
 
       if (Date.now() - startedRef.current > 25 * 60_000) {
+        writeSavedRewriter(null);
         setStatus("error");
         setError(copy.errors.rewrite_failed);
         return;
       }
 
-      setStatus(payload.status === "queued" ? "queued" : "running");
-      pollRef.current = setTimeout(() => poll(id), 3000);
+      const nextStatus = payload.status === "queued" ? "queued" : "running";
+      setStatus(nextStatus);
+      writeSavedRewriter({
+        jobId: id,
+        fileName: activeFileName || savedFileName || "",
+        startedAt: startedRef.current,
+        status: nextStatus,
+        elapsed: Math.round(payload.elapsed || 0),
+        result: null,
+        refundedCredits: 0,
+        savedAt: Date.now(),
+      });
+      pollRef.current = setTimeout(() => poll(id, activeFileName), 3000);
     } catch {
+      pollFailCountRef.current += 1;
+      if (pollFailCountRef.current <= 4) {
+        pollRef.current = setTimeout(
+          () => poll(id, activeFileName),
+          3000 * pollFailCountRef.current
+        );
+        return;
+      }
       setStatus("error");
       setError(copy.errors.detector_unreachable);
     }

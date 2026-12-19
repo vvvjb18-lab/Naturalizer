@@ -40,6 +40,46 @@ type Mode = "file" | "text";
 type UiStatus = "idle" | "queued" | "running" | "done" | "error";
 type SampleKey = "safe" | "borderline" | "high";
 
+const DETECTOR_DRAFT_KEY = "nat_detector_draft_v1";
+const DETECTOR_JOB_KEY = "nat_detector_job_v1";
+const DETECTOR_JOB_TTL_MS = 55 * 60_000;
+
+interface SavedDetectorState {
+  jobId: string;
+  startedAt: number;
+  status: UiStatus;
+  elapsed: number;
+  result: DetectorResult | null;
+  savedAt: number;
+}
+
+function readSavedDetector(): SavedDetectorState | null {
+  try {
+    const raw = window.localStorage.getItem(DETECTOR_JOB_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedDetectorState;
+    if (!parsed?.jobId || Date.now() - (parsed.savedAt || 0) > DETECTOR_JOB_TTL_MS) {
+      window.localStorage.removeItem(DETECTOR_JOB_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedDetector(state: SavedDetectorState | null) {
+  try {
+    if (!state) {
+      window.localStorage.removeItem(DETECTOR_JOB_KEY);
+    } else {
+      window.localStorage.setItem(DETECTOR_JOB_KEY, JSON.stringify(state));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 const SAMPLE_RESULTS: Record<SampleKey, DetectorResult> = {
   safe: {
     p_turnitin_0: 0.68,
@@ -185,7 +225,58 @@ export function DetectorClient() {
   const inputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startedRef = useRef(0);
+  const pollFailCountRef = useRef(0);
   const resultRef = useRef<HTMLDivElement>(null);
+
+  // Restore draft text and active/completed audit state across reloads
+  useEffect(() => {
+    try {
+      const draft = window.sessionStorage.getItem(DETECTOR_DRAFT_KEY);
+      if (draft) setText(draft);
+    } catch {
+      // ignore
+    }
+    const saved = readSavedDetector();
+    if (!saved) return;
+    startedRef.current = saved.startedAt || Date.now();
+    if (saved.status === "done" && saved.result) {
+      setResult(saved.result);
+      setElapsed(saved.elapsed || 0);
+      setStatus("done");
+    } else if (saved.status === "queued" || saved.status === "running") {
+      setBusy(true);
+      setStatus(saved.status);
+      setElapsed(
+        Math.max(0, Math.floor((Date.now() - (saved.startedAt || Date.now())) / 1000))
+      );
+      poll(saved.jobId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist pasted text in sessionStorage so switching to /billing never loses it
+  useEffect(() => {
+    try {
+      if (text) {
+        window.sessionStorage.setItem(DETECTOR_DRAFT_KEY, text);
+      } else {
+        window.sessionStorage.removeItem(DETECTOR_DRAFT_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, [text]);
+
+  // Warn before accidental reload/close while analysis is running
+  useEffect(() => {
+    if (!busy) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [busy]);
 
   useEffect(() => {
     if (!busy) return;
@@ -286,6 +377,15 @@ export function DetectorClient() {
       }
 
       setStatus("running");
+      pollFailCountRef.current = 0;
+      writeSavedDetector({
+        jobId: payload.job_id,
+        startedAt: startedRef.current,
+        status: "running",
+        elapsed: 0,
+        result: null,
+        savedAt: Date.now(),
+      });
       poll(payload.job_id);
     } catch (cause) {
       setBusy(false);
@@ -305,30 +405,56 @@ export function DetectorClient() {
         | null;
 
       if (!response.ok || !payload) {
+        if (response.status === 404) {
+          writeSavedDetector(null);
+          throw new Error(payload?.error || "job_not_found");
+        }
         throw new Error(payload?.error || "upstream_error");
       }
 
+      pollFailCountRef.current = 0;
+
       if (payload.status === "done" && payload.result) {
+        const finalElapsed = Math.round(payload.elapsed || 0);
         setResult(payload.result);
-        setElapsed(Math.round(payload.elapsed || 0));
+        setElapsed(finalElapsed);
         setStatus("done");
         setBusy(false);
+        writeSavedDetector({
+          jobId,
+          startedAt: startedRef.current,
+          status: "done",
+          elapsed: finalElapsed,
+          result: payload.result,
+          savedAt: Date.now(),
+        });
         return;
       }
 
       if (payload.status === "error") {
+        writeSavedDetector(null);
         throw new Error(payload.error || "upstream_error");
       }
 
       if (Date.now() - startedRef.current > 180_000) {
+        writeSavedDetector(null);
         throw new Error("timeout");
       }
       setStatus(payload.status === "queued" ? "queued" : "running");
       pollRef.current = setTimeout(() => poll(jobId), 1200);
     } catch (cause) {
+      const msg = cause instanceof Error ? cause.message : "generic";
+      if (msg !== "job_not_found" && msg !== "timeout" && pollFailCountRef.current < 4) {
+        pollFailCountRef.current += 1;
+        pollRef.current = setTimeout(
+          () => poll(jobId),
+          1500 * pollFailCountRef.current
+        );
+        return;
+      }
       setBusy(false);
       setStatus("error");
-      setError(errorText(cause instanceof Error ? cause.message : "generic"));
+      setError(errorText(msg));
     }
   }
 
