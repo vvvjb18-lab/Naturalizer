@@ -174,46 +174,45 @@ export const REWRITE_PRICING = {
   detectorMaxWords: 2000,
 } as const;
 
-export type PricingPlanId = "check_pack" | "single_rewrite" | "semester_pass";
+export type PricingPlanId = "single_pack" | "duo_pack" | "final_pack";
 
 export interface PricingPlanMeta {
   id: PricingPlanId;
   price: number;
-  words: number;
-  checks: number;
+  credits: number;
+  firstTopupBonus: number;
   featured: boolean;
-  href: "/billing" | "/detector" | "/rewriter";
+  href: "/billing";
 }
 
 /**
- * Planned launch packages structured with ethical decoy pricing:
- * - check_pack (HK$9): low-barrier entry (10 credits)
- * - single_rewrite (HK$19): decoy (20 credits)
- * - semester_pass (HK$29): hero bestseller (55 credits + 5 first-topup bonus)
+ * Flat per-action credit packs (HK$38 / HK$68 / HK$128):
+ * - 1 credit = 1 full highlighted Turnitin AI pre-screen
+ * - 5 credits = 1 full-essay automated rewrite (with unmet-target refund guarantee)
  */
 export const PRICING_PLANS: readonly PricingPlanMeta[] = [
   {
-    id: "check_pack",
-    price: 9,
-    words: 0,
-    checks: 5,
+    id: "single_pack",
+    price: 38,
+    credits: 7,
+    firstTopupBonus: 0,
     featured: false,
     href: "/billing",
   },
   {
-    id: "single_rewrite",
-    price: 19,
-    words: 1500,
-    checks: 1,
-    featured: false,
-    href: "/billing",
-  },
-  {
-    id: "semester_pass",
-    price: 29,
-    words: 4500,
-    checks: 10,
+    id: "duo_pack",
+    price: 68,
+    credits: 15,
+    firstTopupBonus: 2,
     featured: true,
+    href: "/billing",
+  },
+  {
+    id: "final_pack",
+    price: 128,
+    credits: 32,
+    firstTopupBonus: 3,
+    featured: false,
     href: "/billing",
   },
 ] as const;

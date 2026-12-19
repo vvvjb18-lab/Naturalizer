@@ -1,41 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import {
-  ArrowRight,
-  Calculator,
-  Check,
-  MessageCircle,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Check, MessageCircle, Sparkles } from "lucide-react";
 
 import { useSite } from "@/components/providers";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  PRICING_PLANS,
-  calculateRewriteQuote,
-  formatHKD,
-} from "@/lib/pricing";
+import { PRICING_PLANS } from "@/lib/pricing";
 import { WHATSAPP_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
- * 3-tier ethical decoy pricing (HK$9 / HK$19 / HK$29) + compact pay-as-you-go
- * word-count estimator (HK$12 base + HK$0.01/word). Everything is free during
- * temporary pre-launch testing.
+ * Flat per-action tokenomics (HK$38 / HK$68 / HK$128):
+ * - 1 credit = 1 full Turnitin AI pre-screen + sentence highlight report
+ * - 5 credits = 1 full-essay automated rewrite (with unmet-target refund guarantee)
+ * Zero per-word mental math; one-time purchase valid 180 days.
  */
 export function Pricing() {
   const { copy, locale } = useSite();
-  const [wordInput, setWordInput] = useState("1500");
-
-  const parsedWords = Number(wordInput.replace(/,/g, "").trim());
-  const quote =
-    Number.isFinite(parsedWords) && parsedWords > 0
-      ? calculateRewriteQuote(parsedWords)
-      : null;
+  const zh = locale === "zh";
 
   return (
     <section id="pricing" className="border-b border-border/60">
@@ -46,14 +30,41 @@ export function Pricing() {
           description={copy.pricing.description}
         />
 
-        <div className="mt-7 flex justify-center">
+        <div className="mt-7 flex flex-wrap justify-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {copy.pricing.testBanner}
           </span>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-center">
+            <p className="text-xs font-semibold text-foreground">
+              {zh
+                ? "1 點 ＝ 1 次全篇預檢 ＋ 逐句高亮報告"
+                : "1 credit = 1 full pre-screen + sentence highlights"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {zh
+                ? "折合僅 HK$3.7–$5.4／次（坊間 Turnitin 約 HK$45）"
+                : "HK$3.7–$5.4 / check (vs ~HK$45 resellers)"}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-center">
+            <p className="text-xs font-semibold text-foreground">
+              {zh
+                ? "5 點 ＝ 1 篇全自動改寫（含未達標退點保障）"
+                : "5 credits = 1 full automated rewrite (refund-protected)"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {zh
+                ? "不按字數跳錶 · 改後未進 <20% 自動退回點數"
+                : "Flat per essay · auto-refund if <20% target is not met"}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
           {PRICING_PLANS.map((plan) => {
             const meta = copy.pricing.plans[plan.id];
             return (
@@ -132,72 +143,7 @@ export function Pricing() {
           })}
         </div>
 
-        <Card className="mt-8 p-5 shadow-none sm:p-6">
-          <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <Calculator
-                  className="h-4 w-4 text-primary"
-                  aria-hidden="true"
-                />
-                {copy.pricing.calculator.title}
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                {copy.pricing.calculator.subtitle}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <label
-                  htmlFor="pricing-words-input"
-                  className="text-xs font-medium text-foreground"
-                >
-                  {copy.pricing.calculator.inputLabel}
-                </label>
-                <input
-                  id="pricing-words-input"
-                  type="number"
-                  min={50}
-                  max={20000}
-                  step={100}
-                  value={wordInput}
-                  onChange={(event) => setWordInput(event.target.value)}
-                  placeholder="1500"
-                  className="h-9 w-36 rounded-xl border border-input bg-background px-3 text-sm tabular-nums text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/20"
-                />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border bg-muted/40 p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs text-muted-foreground">
-                  {copy.pricing.calculator.plannedLabel}
-                </span>
-                <span className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-                  {quote ? formatHKD(quote.amount, locale) : "—"}
-                </span>
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs">
-                <span className="text-muted-foreground">
-                  {copy.pricing.calculator.testLabel}
-                </span>
-                <span className="font-semibold text-primary">
-                  {copy.pricing.calculator.testValue}
-                </span>
-              </div>
-              {quote && quote.amount >= 19 ? (
-                <p className="mt-2.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-[11px] font-medium text-primary">
-                  {copy.pricing.calculator.nudge}
-                </p>
-              ) : null}
-              {quote && quote.overTestLimit ? (
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  {copy.pricing.calculator.overCap}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </Card>
-
-        <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-muted-foreground">
+        <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-muted-foreground">
           {copy.pricing.note}{" "}
           <a
             href={WHATSAPP_URL}

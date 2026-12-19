@@ -1,23 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
   Clock3,
+  FileText,
   Info,
+  Printer,
   Scale,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   detectorBandLabel,
   formatProbability,
   type DetectorResult,
+  type DetectorSentence,
 } from "@/lib/detector";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +97,27 @@ export function DetectorResultPanel({
   const tier = classifyRiskTier(result);
   const bands = normalizeThreeBands(result);
   const dots = buildDotArray(bands.lt20, bands.mid, bands.p100);
+  const [onlyRisky, setOnlyRisky] = useState(false);
+  const [selectedSent, setSelectedSent] = useState<DetectorSentence | null>(
+    null
+  );
+
+  const sentences = result.sentences ?? [];
+  const highSents = sentences.filter((s) => s.band === "high");
+  const borderSents = sentences.filter((s) => s.band === "borderline");
+  const topRisky = [...sentences]
+    .filter((s) => s.prob >= 0.35)
+    .sort((a, b) => b.prob - a.prob)
+    .slice(0, 5);
+
+  const paragraphs: DetectorSentence[][] = [];
+  for (const s of sentences) {
+    if (onlyRisky && s.band === "low") continue;
+    const pIdx = Number.isFinite(s.paragraph) ? s.paragraph : 0;
+    if (!paragraphs[pIdx]) paragraphs[pIdx] = [];
+    paragraphs[pIdx].push(s);
+  }
+  const nonEmptyParagraphs = paragraphs.filter((p) => p && p.length > 0);
 
   const safeOf10 = outOfTen(bands.lt20);
   const midOf10 = outOfTen(bands.mid);
@@ -279,6 +305,187 @@ export function DetectorResultPanel({
           </div>
         </div>
       </Card>
+
+      {/* Turnitin / Pangram-Style Interactive Sentence Highlight Report */}
+      {sentences.length > 0 ? (
+        <Card className="overflow-hidden shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/30 px-5 py-4">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
+                {zh
+                  ? "逐句 Turnitin 風險高亮報告（點擊句子查看機率）"
+                  : "Sentence-by-Sentence Turnitin Risk Highlights (click any sentence)"}
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {zh
+                  ? `共 ${sentences.length} 句：高危 ${highSents.length} 句 · 邊界 ${borderSents.length} 句 · 安全 ${Math.max(0, sentences.length - highSents.length - borderSents.length)} 句`
+                  : `${sentences.length} sentences: ${highSents.length} high-risk · ${borderSents.length} borderline · ${Math.max(0, sentences.length - highSents.length - borderSents.length)} clean`}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-border bg-background p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setOnlyRisky(false)}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 font-medium transition-colors",
+                    !onlyRisky
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {zh ? "全文檢視" : "Full text"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOnlyRisky(true)}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 font-medium transition-colors",
+                    onlyRisky
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {zh ? "只看風險句" : "Risky only"}
+                </button>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => window.print()}
+                className="h-7 rounded-full px-3 text-[11px]"
+              >
+                <Printer className="h-3 w-3" aria-hidden="true" />
+                {zh ? "列印 / 存 PDF" : "Print / PDF"}
+              </Button>
+            </div>
+          </div>
+
+          {selectedSent ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/[0.04] px-5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+                    selectedSent.band === "high"
+                      ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                      : selectedSent.band === "borderline"
+                        ? "bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  )}
+                >
+                  {zh ? "此句 AI 風險：" : "Sentence AI risk: "}
+                  {(selectedSent.prob * 100).toFixed(0)}%
+                </span>
+                <span className="text-muted-foreground">
+                  {selectedSent.band === "high"
+                    ? zh
+                      ? "建議優先手搓改寫：更換主語、拆短句型或加入具體案例。"
+                      : "Priority manual edit: vary syntax, change subject, or add a concrete example."
+                    : selectedSent.band === "borderline"
+                      ? zh
+                        ? "邊界句：刪減制式連接詞即可顯著降低訊號。"
+                        : "Borderline: trim formulaic transitions to lower signal."
+                      : zh
+                        ? "自然句：無需改動。"
+                        : "Natural prose: no edit needed."}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedSent(null)}
+                className="text-[11px] text-muted-foreground underline hover:text-foreground"
+              >
+                {zh ? "收起" : "Close"}
+              </button>
+            </div>
+          ) : null}
+
+          <div className="space-y-4 p-5 text-sm leading-[1.85] text-foreground sm:p-6">
+            {nonEmptyParagraphs.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {zh
+                  ? "沒有高風險或邊界句子——整篇文章行文自然！"
+                  : "No high-risk or borderline sentences detected — your draft reads naturally."}
+              </p>
+            ) : (
+              nonEmptyParagraphs.map((para, pIdx) => (
+                <p key={pIdx} className="leading-[1.9]">
+                  {para.map((s) => {
+                    const isSelected = selectedSent?.i === s.i;
+                    return (
+                      <span
+                        key={s.i}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedSent(s)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedSent(s);
+                          }
+                        }}
+                        title={`${Math.round(s.prob * 100)}% AI`}
+                        className={cn(
+                          "mr-1 inline cursor-pointer rounded px-0.5 py-0.5 transition-colors",
+                          s.band === "high"
+                            ? "bg-rose-500/18 decoration-rose-500/70 underline-offset-4 hover:bg-rose-500/28 dark:bg-rose-500/25"
+                            : s.band === "borderline"
+                              ? "bg-amber-400/20 hover:bg-amber-400/35 dark:bg-amber-500/25"
+                              : "hover:bg-muted",
+                          isSelected && "ring-2 ring-primary/60"
+                        )}
+                      >
+                        {s.text}
+                        {s.band !== "low" ? (
+                          <sup className="ml-0.5 font-mono text-[10px] font-semibold tabular-nums text-foreground/75">
+                            {Math.round(s.prob * 100)}%
+                          </sup>
+                        ) : null}
+                      </span>
+                    );
+                  })}
+                </p>
+              ))
+            )}
+          </div>
+
+          {topRisky.length > 0 ? (
+            <div className="border-t border-border bg-muted/20 px-5 py-4">
+              <p className="text-xs font-semibold text-foreground">
+                {zh
+                  ? "手搓改寫優先清單（最影響 Turnitin 分數的句子）"
+                  : "Priority Manual-Edit List (highest-impact sentences)"}
+              </p>
+              <ul className="mt-2.5 space-y-2">
+                {topRisky.map((s) => (
+                  <li
+                    key={s.i}
+                    onClick={() => setSelectedSent(s)}
+                    className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-background px-3 py-2 text-xs transition-colors hover:border-primary/40"
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
+                        s.band === "high"
+                          ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                          : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                      )}
+                    >
+                      {Math.round(s.prob * 100)}%
+                    </span>
+                    <span className="line-clamp-2 text-muted-foreground">
+                      {s.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
 
       {/* L1.5: Objective Next-Step Action Plan (EPPM Danger Control + Anti-Reactance) */}
       {tier === "safe" ? (

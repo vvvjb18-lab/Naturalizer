@@ -82,6 +82,7 @@ export function RewriterClient() {
   const [position, setPosition] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [result, setResult] = useState<RewriterSummary | null>(null);
+  const [refundedCredits, setRefundedCredits] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -158,6 +159,7 @@ export function RewriterClient() {
     setPosition(0);
     setElapsed(0);
     setResult(null);
+    setRefundedCredits(0);
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -172,6 +174,7 @@ export function RewriterClient() {
     setStageInfo({});
     setPosition(0);
     setElapsed(0);
+    setRefundedCredits(0);
     setStatus("uploading");
     startedRef.current = Date.now();
 
@@ -226,6 +229,7 @@ export function RewriterClient() {
 
       if (payload.status === "done" && payload.result) {
         setResult(payload.result);
+        setRefundedCredits(Number(payload.guarantee_refund ?? 0));
         setElapsed(Math.round(payload.elapsed || 0));
         setStatus("done");
         return;
@@ -636,6 +640,14 @@ export function RewriterClient() {
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   {copy.result.outcome[outcome].body}
                 </p>
+                {refundedCredits > 0 ? (
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    {locale === "zh"
+                      ? `達標保障生效：未達 <20% 安全線，系統已自動退回 ${refundedCredits} 點至你的錢包。`
+                      : `Target guarantee applied: ${refundedCredits} credits were automatically refunded to your wallet.`}
+                  </p>
+                ) : null}
               </div>
             </div>
 

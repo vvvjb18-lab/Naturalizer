@@ -458,8 +458,8 @@ export async function redeemPromoCode(input: {
     promo.note ? `Code ${code} (${promo.note})` : `Code ${code}`
   );
 
-  // Mark as purchased & trigger referral if code grants >= 10 credits (paid pack)
-  if (credits >= 10) {
+  // Mark as purchased & trigger referral if code grants >= 5 credits (paid pack)
+  if (credits >= 5) {
     await client
       .from("user_accounts")
       .update({ has_purchased: true, updated_at: new Date().toISOString() })

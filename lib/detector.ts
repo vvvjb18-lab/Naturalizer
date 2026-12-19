@@ -4,6 +4,15 @@ export const DETECTOR_ACCEPT = ".pdf,.docx,.txt";
 
 export type DetectorStatus = "queued" | "running" | "done" | "error";
 
+export interface DetectorSentence {
+  i: number;
+  paragraph: number;
+  text: string;
+  prob: number;
+  band: "high" | "borderline" | "low";
+  words: number;
+}
+
 export interface DetectorResult {
   p_turnitin_0: number;
   p_turnitin_lt20: number;
@@ -20,6 +29,7 @@ export interface DetectorResult {
   n_sentences: number;
   model: string;
   note: string;
+  sentences?: DetectorSentence[];
 }
 
 export interface DetectorJob {

@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
-import {
-  CREDIT_RULES,
-  isBillingEnforced,
-  rewriterCreditCost,
-} from "@/lib/billing/packs";
+import { CREDIT_RULES, isBillingEnforced } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
 import { creditWallet, debitWallet } from "@/lib/billing/store";
 import { detectorApiConfig, detectorFetch } from "@/lib/detector-server";
@@ -16,9 +12,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 /**
- * Creates an asynchronous rewrite job. Like the detector, no model runs on
- * Vercel: this only forwards the multipart upload to the self-hosted service
- * and returns its job id, which the browser then polls.
+ * Creates an asynchronous rewrite job with flat per-essay credit billing
+ * (5 credits flat; no surprise per-word extra charges) and automatic full
+ * refund if the upstream engine rejects or fails.
  */
 export async function POST(request: Request) {
   if (!detectorApiConfig()) {
@@ -48,26 +44,26 @@ export async function POST(request: Request) {
 
   const enforced = isBillingEnforced();
   let chargedUserId: string | null = null;
-  let baseChargeRef: string | null = null;
+  let chargeRef: string | null = null;
 
   if (enforced) {
     const user = getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "auth_required" }, { status: 401 });
     }
-    baseChargeRef = `rw:${randomUUID()}`;
+    chargeRef = `rw:${randomUUID()}`;
     const debit = await debitWallet(
       user.id,
-      CREDIT_RULES.rewriterMinCredits,
+      CREDIT_RULES.rewriterCost,
       "rewriter_use",
-      baseChargeRef,
-      "Automated rewrite base reserve"
+      chargeRef,
+      "Automated academic rewrite (flat 5 credits)"
     );
     if (!debit.ok) {
       return NextResponse.json(
         {
           error: "insufficient_credits",
-          required: CREDIT_RULES.rewriterMinCredits,
+          required: CREDIT_RULES.rewriterCost,
           balance: debit.balance,
         },
         { status: 402 }
@@ -84,33 +80,14 @@ export async function POST(request: Request) {
 
   const text = await upstream.text();
 
-  if (chargedUserId && baseChargeRef) {
-    if (!upstream.ok) {
-      await creditWallet(
-        chargedUserId,
-        CREDIT_RULES.rewriterMinCredits,
-        "refund",
-        `refund:${baseChargeRef}`,
-        "Rewriter upstream error refund"
-      ).catch(() => {});
-    } else {
-      try {
-        const parsed = JSON.parse(text) as { words?: number; job_id?: string };
-        const totalCost = rewriterCreditCost(Number(parsed.words ?? 0));
-        const extra = totalCost - CREDIT_RULES.rewriterMinCredits;
-        if (extra > 0) {
-          await debitWallet(
-            chargedUserId,
-            extra,
-            "rewriter_use",
-            `${baseChargeRef}:extra`,
-            `Rewriter extra words (${parsed.words ?? 0}w)`
-          );
-        }
-      } catch {
-        // Keep base charge if response JSON cannot be parsed
-      }
-    }
+  if (!upstream.ok && chargedUserId && chargeRef) {
+    await creditWallet(
+      chargedUserId,
+      CREDIT_RULES.rewriterCost,
+      "refund",
+      `refund:${chargeRef}`,
+      "Rewriter upstream error refund"
+    ).catch(() => {});
   }
 
   return new Response(text, {

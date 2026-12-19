@@ -54,6 +54,24 @@ const SAMPLE_RESULTS: Record<SampleKey, DetectorResult> = {
     n_sentences: 54,
     model: "tri_prob_agent/multi_core2_lite_clean",
     note: "sample",
+    sentences: [
+      {
+        i: 0,
+        paragraph: 0,
+        text: "Housing prices around Kwun Tong rose sharply after the industrial rezoning wave in 2012, yet local retail rents did not follow the same curve.",
+        prob: 0.08,
+        band: "low",
+        words: 25,
+      },
+      {
+        i: 1,
+        paragraph: 0,
+        text: "Drawing on Rating and Valuation Department records, this essay argues that transit upgrades benefited residential developers far more than small ground-floor tenants.",
+        prob: 0.12,
+        band: "low",
+        words: 23,
+      },
+    ],
   },
   borderline: {
     p_turnitin_0: 0.21,
@@ -68,6 +86,40 @@ const SAMPLE_RESULTS: Record<SampleKey, DetectorResult> = {
     n_sentences: 58,
     model: "tri_prob_agent/multi_core2_lite_clean",
     note: "sample",
+    sentences: [
+      {
+        i: 0,
+        paragraph: 0,
+        text: "Urban transit investment in Hong Kong has historically been financed through the Rail-plus-Property model (Cervero & Murakami, 2009).",
+        prob: 0.18,
+        band: "low",
+        words: 19,
+      },
+      {
+        i: 1,
+        paragraph: 0,
+        text: "Furthermore, this multifaceted framework plays a pivotal role in fostering sustainable urban development across high-density metropolitan regions.",
+        prob: 0.78,
+        band: "high",
+        words: 18,
+      },
+      {
+        i: 2,
+        paragraph: 0,
+        text: "However, field interviews with Sha Tin shopkeepers suggest that rising management fees offset much of the pedestrian footfall gain.",
+        prob: 0.14,
+        band: "low",
+        words: 20,
+      },
+      {
+        i: 3,
+        paragraph: 1,
+        text: "In conclusion, balancing fiscal self-sufficiency with equitable neighbourhood access remains a critical challenge for contemporary planners.",
+        prob: 0.56,
+        band: "borderline",
+        words: 17,
+      },
+    ],
   },
   high: {
     p_turnitin_0: 0.02,
@@ -82,6 +134,32 @@ const SAMPLE_RESULTS: Record<SampleKey, DetectorResult> = {
     n_sentences: 49,
     model: "tri_prob_agent/multi_core2_lite_clean",
     note: "sample",
+    sentences: [
+      {
+        i: 0,
+        paragraph: 0,
+        text: "In today's rapidly evolving digital landscape, artificial intelligence has emerged as a transformative force that reshapes educational paradigms worldwide.",
+        prob: 0.94,
+        band: "high",
+        words: 19,
+      },
+      {
+        i: 1,
+        paragraph: 0,
+        text: "Moreover, it is imperative to delve into the nuanced interplay between technological innovation and institutional integrity.",
+        prob: 0.89,
+        band: "high",
+        words: 17,
+      },
+      {
+        i: 2,
+        paragraph: 0,
+        text: "A 2024 survey of 412 Hong Kong undergraduates reported mixed attitudes toward automated writing feedback (Leung, 2024).",
+        prob: 0.22,
+        band: "low",
+        words: 18,
+      },
+    ],
   },
 };
 

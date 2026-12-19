@@ -57,6 +57,7 @@ export interface RewriterJob {
   stage_info?: { step?: number; total?: number };
   position?: number;
   result?: RewriterSummary;
+  guarantee_refund?: number;
   error?: string;
 }
 

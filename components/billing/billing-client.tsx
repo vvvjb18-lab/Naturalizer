@@ -267,8 +267,8 @@ export function BillingClient() {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {zh
-              ? "1 點 = 1 次 AI 風險預檢，或 100 字自動降 AI 改寫（改寫最低 8 點）。支援 Apple Pay、Visa/Mastercard、Alipay、WeChat Pay 及兌換碼。"
-              : "1 credit = 1 AI pre-screen or 100 words of automated rewriting (min 8 credits). Supports Apple Pay, Cards, Alipay, WeChat Pay, and redeem codes."}
+              ? "不按字數跳錶：1 點＝1 次全篇 Turnitin 逐句高亮預檢，5 點＝1 篇全自動降 AI 改寫（未達 <20% 自動退點保障）。支援 Apple Pay、信用卡、Alipay、WeChat Pay 與兌換碼。"
+              : "Flat per-action credits (no per-word metering): 1 credit = 1 full highlighted Turnitin pre-screen, 5 credits = 1 full automated rewrite (auto-refund protected). Supports Apple Pay, Cards, Alipay, WeChat Pay & redeem codes."}
           </p>
         </div>
 
@@ -431,9 +431,11 @@ export function BillingClient() {
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                     <span>
                       <strong className="text-foreground">
-                        {zh ? "註冊即送 2 點" : "+2 free credits on sign-up"}
+                        {zh ? "註冊即送 1 點" : "+1 free credit on sign-up"}
                       </strong>
-                      {zh ? "（免費體驗 2 次 AI 預檢）" : " (2 free AI checks)"}
+                      {zh
+                        ? "（免費體驗 1 次完整逐句高亮預檢）"
+                        : " (1 full highlighted pre-screen)"}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -441,10 +443,10 @@ export function BillingClient() {
                     <span>
                       <strong className="text-foreground">
                         {zh
-                          ? ".edu.hk 學生電郵額外送 5 點"
-                          : "+5 extra credits for .edu.hk emails"}
+                          ? ".edu.hk 學生電郵額外送 2 點"
+                          : "+2 extra credits for .edu.hk emails"}
                       </strong>
-                      {zh ? "（合計 7 點免費體驗）" : " (7 credits total)"}
+                      {zh ? "（合計 3 點免費體驗）" : " (3 credits total)"}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -452,8 +454,8 @@ export function BillingClient() {
                     <span>
                       <strong className="text-foreground">
                         {zh
-                          ? "邀請同學雙方各得 +10 點"
-                          : "+10 credits each on friend's first top-up"}
+                          ? "邀請同學雙方各得 +3 點"
+                          : "+3 credits each on friend's first top-up"}
                       </strong>
                       {zh
                         ? "（好友首充後自動入帳）"
@@ -550,8 +552,8 @@ export function BillingClient() {
               {!user.hasPurchased ? (
                 <p className="mt-1.5 text-xs text-background/75">
                   {zh
-                    ? "首充禮遇已自動啟用：首次購買「學期通關包 HK$29」自動額外加贈 +5 點（共 60 點），無需輸入優惠碼。"
-                    : "First top-up bonus active: your first Semester Pass (HK$29) automatically grants +5 bonus credits (60 total) with no code needed."}
+                    ? "首充禮遇已自動啟用：首次購買「雙篇無憂包 HK$68」送 +2 點（共 17 點），「期末衝刺包 HK$128」送 +3 點（共 35 點），無需輸入優惠碼。"
+                    : "First top-up bonus active: +2 bonus credits on Two-Essay Pass (HK$68 → 17 credits) and +3 on Final-Week Pack (HK$128 → 35 credits) automatically."}
                 </p>
               ) : null}
             </div>
@@ -625,13 +627,13 @@ export function BillingClient() {
                 <div className="flex items-center gap-2 text-sm font-medium text-foreground">
                   <Users className="h-4 w-4 text-primary" />
                   {zh
-                    ? "邀請同學 · 雙方各得 +10 點"
-                    : "Invite friends · +10 credits each"}
+                    ? "邀請同學 · 雙方各得 +3 點"
+                    : "Invite friends · +3 credits each"}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {zh
-                    ? "分享專屬連結給同學；對方註冊並完成首次充值後，系統自動為你與好友各加 10 點（無上限）。"
-                    : "Share your link. When a friend signs up and completes their first top-up, you both receive +10 credits automatically."}
+                    ? "分享專屬連結給同學；對方註冊並完成首次充值後，系統自動為你與好友各加 3 點（足夠免費做 3 次逐句高亮預檢，無上限）。"
+                    : "Share your link. When a friend signs up and completes their first top-up, you both receive +3 credits automatically (no cap)."}
                 </p>
                 <div className="mt-4 flex items-center gap-2">
                   <code className="flex-1 truncate rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs font-medium text-foreground">
@@ -660,8 +662,8 @@ export function BillingClient() {
                 </div>
                 <p className="mt-3 text-[11px] text-muted-foreground">
                   {zh
-                    ? `已成功邀請：${user.referralCount} 人（累計已領 ${user.referralCount * 10} 點）`
-                    : `Successful referrals: ${user.referralCount} (+${user.referralCount * 10} credits earned)`}
+                    ? `已成功邀請：${user.referralCount} 人（累計已領 ${user.referralCount * 3} 點）`
+                    : `Successful referrals: ${user.referralCount} (+${user.referralCount * 3} credits earned)`}
                 </p>
               </Card>
 

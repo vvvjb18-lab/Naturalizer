@@ -34,7 +34,7 @@ const zhTerms: LegalDocument = {
       title: "2. 臨時測試與正式定價",
       paragraphs: [
         "本網站目前處於尚未正式上線的臨時測試階段：測試期間免費體驗，不收取任何費用；自動改寫設單次 1,200 字上限，服務可用性、排隊時間及功能可能隨時調整或暫停。",
-        "正式上線後的計劃定價為：快檢包 HK$9（5 次 AI 預檢）、單篇改寫 HK$19（1,500 字改寫＋前後預檢）、學期通關包 HK$29（4,500 字可分多篇＋10 次 AI 預檢，180 日有效）；按字散買首 800 字 HK$12、其後每字 HK$0.01，單次 AI 預檢 HK$2。所有方案均為一次買斷，絕不自動續費；正式收費前將於本頁明確公告。",
+        "本服務採用不按字數跳錶的定額點數制（1 點＝1 次全篇逐句高亮預檢；5 點＝1 篇全自動改寫）。點數充值包為：單篇救急包 HK$38（7 點）、雙篇無憂包 HK$68（15 點，首充送 2 點）、期末衝刺包 HK$128（32 點，首充送 3 點），全部一次買斷、180 日有效、絕不自動續費。若自動改寫未達 <20% 目標或系統報錯，系統將自動退回保障點數。",
       ],
     },
     {
@@ -122,7 +122,7 @@ const enTerms: LegalDocument = {
       title: "2. Temporary testing and planned pricing",
       paragraphs: [
         "This website is currently in a temporary pre-launch testing phase: testing is free, no payment is taken, automated rewriting is capped at 1,200 words per run, and uptime or features may change without notice.",
-        "Planned launch packages are Quick Check Pack HK$9 (5 AI checks), Single Essay HK$19 (1,500-word rewrite + before/after check), and Semester Pass HK$29 (4,500 words across multiple essays + 10 bonus AI checks, valid 180 days). Pay-as-you-go starts at HK$12 (up to 800 words) + HK$0.01/word, or HK$2 per single check. All plans are one-time purchases with no auto-renewal.",
+        "This service uses flat per-action credits (1 credit = 1 full highlighted pre-screen; 5 credits = 1 full automated rewrite). Top-up packs are Single Essay Pack HK$38 (7 credits), Two-Essay Pass HK$68 (15 + 2 first-topup bonus), and Final-Week / Group Pack HK$128 (32 + 3 bonus), all one-time purchases valid for 180 days with no auto-renewal. Automatic credit refunds apply if a rewrite fails to reach the <20% target or encounters a system error.",
       ],
     },
     {
