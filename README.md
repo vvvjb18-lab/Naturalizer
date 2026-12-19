@@ -254,6 +254,23 @@ scripts/
   hash-admin-password.mjs  Generate scrypt hashes for ADMIN_USERS
 ```
 
+## AI detector
+
+`/detector` is a public tri-probability checker. The model does not run on
+Vercel: the page creates an async job through `/api/detector/jobs`, and polls
+`/api/detector/jobs/<id>`. Both routes proxy to a self-hosted inference API.
+
+Run the inference service separately (see `detector-service/README.md` in the
+deployment bundle), then set:
+
+```bash
+DETECTOR_API_URL=https://your-detector-host.example.com
+DETECTOR_API_KEY=the-same-secret
+```
+
+Without `DETECTOR_API_URL`, `/detector` renders a clear "service not connected"
+state instead of pretending to score the document.
+
 ## Deploy to Vercel
 
 ```bash
@@ -281,6 +298,10 @@ VAPID_SUBJECT=mailto:you@example.com
 # Optional automation
 ORDER_WEBHOOK_URL=
 QUOTE_WEBHOOK_URL=
+
+# AI detector (separate inference service)
+DETECTOR_API_URL=
+DETECTOR_API_KEY=
 ```
 
 Run `supabase/schema.sql` in the Supabase SQL editor before using `/ops` in production.

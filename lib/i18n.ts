@@ -34,7 +34,7 @@ const zh = {
       "中英雙語學術論文自然化與人手修訂。我們逐句整理語氣與節奏，保留你的論點與引用，並附上修改後的 Turnitin AI 檢測報告。",
     primary: "取得即時報價",
     secondary: "查看定價",
-    note: "≤600 字 HK$85 起 · 標準 90 分鐘 · 附 Turnitin AI 報告",
+    note: "HK$85 起 · 平衡檔 90 分鐘 · 附 Turnitin AI 報告",
     previewLabel: "修訂示例",
     previewMeta: "600 字 · HK$85",
     beforeLabel: "修訂前",
@@ -121,38 +121,38 @@ const zh = {
       { words: "3,000 字", amount: "HK$247" },
     ],
     cta: "立即報價",
-    note: "分層費率按超出 600 字的部分累進計算，總額以港幣計算。急單附加費另計；最終安排以確認稿件及需求為準。",
-    rushTitle: "三檔時效",
-    rushDescription:
-      "附加費用於預留時段，不是結果保證。時效由起算點三者齊備後開始計算。",
-    rushColumns: {
-      tier: "時效",
+    note: "分層費率按超出 600 字的部分累進計算；檔位費另計。估價例子以平衡檔計算。時效由付款確認、檔案可開啟及需求確認完成三者齊備後起算。",
+    gearTitle: "三個處理檔位",
+    gearDescription:
+      "檔位費覆蓋處理深度與時段預留，不是結果保證。時效由起算點三者齊備後開始計算。",
+    gearColumns: {
+      tier: "檔位",
       time: "交付目標",
-      fee: "附加費",
+      fee: "檔位費",
       note: "適用範圍",
     },
-    rushRows: [
+    gearRows: [
       {
-        tier: "標準",
-        time: "90 分鐘",
-        fee: "+HK$0",
-        note: "大部分訂單",
-      },
-      {
-        tier: "中急",
+        tier: "快速",
         time: "60 分鐘",
         fee: "+HK$30",
-        note: "需視乎檔期",
+        note: "最快交付；非學術文件統一檔位",
       },
       {
-        tier: "特急",
-        time: "30 分鐘",
+        tier: "平衡",
+        time: "90 分鐘",
+        fee: "+HK$0",
+        note: "學術文件建議檔位",
+      },
+      {
+        tier: "質量",
+        time: "180 分鐘",
         fee: "+HK$60",
-        note: "只限 ≤600 字或手動接單",
+        note: "深度處理，適合高要求稿件",
       },
     ],
-    manualNote:
-      "30 分鐘檔如超過 600 字，請透過 WhatsApp 查詢手動接單安排；我們不會自動接受或承諾時效。",
+    gearNote:
+      "非學術文件統一採用快速檔處理；學術文件可選三檔。如需特別安排，請透過 WhatsApp 查詢。",
   },
   trust: {
     eyebrow: "關於我們",
@@ -244,11 +244,11 @@ const zh = {
     eyebrow: "即時報價",
     title: "先看清楚價錢，再交稿。",
     description:
-      "輸入字數，立即看到估算；可選 90／60／30 分鐘時效。填寫需求後，會整理成一份可貼到 WhatsApp 的報價摘要。",
+      "選擇文件類型與處理檔位，輸入字數立即看到估算；填寫需求後，會整理成一份可貼到 WhatsApp 的報價摘要。",
     bullets: [
       "不需要註冊或填聯絡方式",
       "即時按字數報價",
-      "三檔急單時效",
+      "快速／平衡／質量三個檔位",
       "付款：Alipay HK",
     ],
     carousellTitle: "比較想在 Carousell 處理？",
@@ -274,10 +274,21 @@ const zh = {
       language: "稿件語言",
       languageOptions: ["中文", "English", "中英雙語"],
       documentType: "文件類型",
-      documentOptions: ["Essay", "畢業論文／章節", "Abstract", "其他"],
-      rush: "時效",
-      rushOptions: ["標準 90 分鐘", "中急 60 分鐘", "特急 30 分鐘"],
-      rushHint: "30 分鐘只限 ≤600 字；超過者需手動接單。",
+      docKindOptions: ["學術文件", "非學術文件"],
+      docKindHints: [
+        "Essay、論文章節、Abstract、報告等學術稿件",
+        "一般文章、求職信、個人陳述等非學術稿件",
+      ],
+      gear: "處理檔位",
+      gearOptions: ["快速", "平衡", "質量"],
+      gearFeeIncluded: "不另收費",
+      gearDescriptions: [
+        "最快交回：單輪處理後直接交付，適合趕時間的稿件。",
+        "標準處理：重組後逐項修補，學術文件的建議檔位。",
+        "深度處理：多輪重組與修補，適合高要求的學術稿件。",
+      ],
+      gearNonAcademicNote: "非學術文件統一採用快速檔處理。",
+      gearMinutesSuffix: "分鐘交付",
       words: "字數",
       wordsPlaceholder: "例如 600",
       wordsHint: "以文書軟件的字數統計為準。",
@@ -297,12 +308,9 @@ const zh = {
       words: "字數",
       wordSuffix: "字",
       baseAmount: "字數費用",
-      rushFee: "急單附加費",
+      gearFee: "檔位費",
       total: "估算總額",
       empty: "輸入字數後顯示報價",
-      rushLabel: "時效",
-      urgentBlocked:
-        "30 分鐘時效只限 600 字或以下。請改選 60／90 分鐘，或透過 WhatsApp 手動接單。",
       includedNote: "已包括首 600 字",
       id: "報價編號",
       saving: "建立報價編號…",
@@ -311,14 +319,13 @@ const zh = {
       copy: "複製報價摘要",
       copied: "已複製",
       localNote: "即時估算，未建立訂單。",
-      note: "價格按分層累進計算；急單附加費另計。時效由付款確認、檔案可開啟及需求確認完成三者齊備後起算。",
+      note: "價格按分層累進計算；檔位費另計。時效由付款確認、檔案可開啟及需求確認完成三者齊備後起算。",
     },
     submit: "複製報價並開啟 WhatsApp",
     submitting: "正在整理報價…",
     errors: {
       name: "請填寫稱呼。",
       words: "請輸入有效字數。",
-      rush: "30 分鐘時效只限 600 字或以下，請改選 60／90 分鐘或手動接單。",
       consent: "請先確認服務條款。",
       network: "未能提交訂單，請稍後再試或直接前往 WhatsApp／Carousell。",
     },
@@ -334,8 +341,9 @@ const zh = {
       track: "查看訂單狀態",
       quote: "估算總額",
       words: "字數",
-      rush: "時效",
-      rushFee: "急單附加費",
+      docKind: "文件類型",
+      gear: "處理檔位",
+      gearFee: "檔位費",
       copy: "複製報價摘要",
       copied: "已複製",
       carousell: "前往 Carousell 對話",
@@ -356,12 +364,12 @@ const zh = {
       {
         question: "報價如何計算？",
         answer:
-          "首 600 字為 HK$85。601–1,200 字，超出 600 字的部分每字 HK$0.08；1,201–1,800 字，該段每字 HK$0.07；1,801 字以上，該段每字 HK$0.06。分層按超出部分累進計算，急單附加費另計。",
+          "首 600 字為 HK$85。601–1,200 字，超出 600 字的部分每字 HK$0.08；1,201–1,800 字，該段每字 HK$0.07；1,801 字以上，該段每字 HK$0.06。分層按超出部分累進計算，檔位費另計。",
       },
       {
-        question: "有哪幾檔急單？",
+        question: "有哪幾個處理檔位？",
         answer:
-          "標準 90 分鐘不另收費；中急 60 分鐘加 HK$30；特急 30 分鐘加 HK$60。30 分鐘檔只限 600 字或以下，超過 600 字需改為手動接單。",
+          "快速 60 分鐘，加 HK$30；平衡 90 分鐘，不另收費；質量 180 分鐘，加 HK$60。非學術文件統一採用快速檔處理，學術文件可選三檔。",
       },
       {
         question: "時效承諾何時開始計算？",
@@ -369,14 +377,14 @@ const zh = {
           "付款確認、檔案可開啟、需求確認完成，三者齊備才開始計時。任何一項未完成，時鐘不會起算；因客戶延遲提供檔案或回覆而失去的時間，不計入時效。",
       },
       {
-        question: "30 分鐘可以處理超過 600 字嗎？",
+        question: "非學術文件可以選其他檔位嗎？",
         answer:
-          "不可以自動承接。30 分鐘檔只限 600 字或以下；超過 600 字一律改為手動接單，由我們確認檔期後另行回覆，不會自動承諾 30 分鐘交付。",
+          "不可以。非學術文件統一以快速檔（60 分鐘）處理；學術文件可選快速、平衡或質量檔。",
       },
       {
         question: "超時會怎樣補償？",
         answer:
-          "急單（60／30 分鐘）超時超過 10 分鐘，會退還該單全額急單附加費（HK$30／HK$60），服務仍會交付。標準 90 分鐘超時，下次急單附加費全免。補償只限附加費，不包括成績、AI 檢測結果或其他間接損失。",
+          "快速或質量檔超時超過 10 分鐘，會退還該單全額檔位費（HK$30／HK$60），服務仍會交付。平衡檔（90 分鐘）超時，下次快速檔檔位費全免。補償只限檔位費，不包括成績、AI 檢測結果或其他間接損失。",
       },
       {
         question: "可以只修訂部分段落嗎？",
@@ -421,7 +429,7 @@ const zh = {
     description: "先取得即時報價，或直接與我們對話。",
     primary: "立即取得報價",
     secondary: "在 WhatsApp 查詢",
-    note: "≤600 字 HK$85 起 · 標準 90 分鐘 · 附 Turnitin AI 報告",
+    note: "HK$85 起 · 平衡檔 90 分鐘 · 附 Turnitin AI 報告",
   },
   footer: {
     tagline: "中英雙語學術論文自然化與人手修訂。",
@@ -448,14 +456,14 @@ const zh = {
           "付款確認、檔案可開啟、需求確認完成，三者齊備才開始計時。任何一項未完成，時鐘不會起算。",
       },
       {
-        title: "30 分鐘檔限制",
+        title: "檔位與時限",
         body:
-          "30 分鐘時效只限 ≤600 字；超過 600 字一律改為手動接單，不自動承諾 30 分鐘交付。",
+          "快速 60 分鐘、平衡 90 分鐘、質量 180 分鐘。非學術文件統一採用快速檔處理。",
       },
       {
         title: "超時補償",
         body:
-          "急單（60／30 分鐘）超時超過 10 分鐘，退還該單全額急單附加費（HK$30／HK$60），服務仍會交付。標準 90 分鐘超時，下次急單附加費全免。",
+          "快速或質量檔超時超過 10 分鐘，退還該單全額檔位費（HK$30／HK$60），服務仍會交付。平衡檔超時，下次快速檔檔位費全免。",
       },
       {
         title: "不承諾結果",
@@ -505,7 +513,7 @@ const en: Dictionary = {
       "Human-reviewed academic editing for Chinese, English, and bilingual drafts. We refine rhythm and tone, keep your argument and citations intact, and include a post-revision Turnitin AI report.",
     primary: "Get an instant quote",
     secondary: "See pricing",
-    note: "From HK$85 for 600 words · Standard 90-minute turnaround · Turnitin AI report included",
+    note: "From HK$85 · Balanced 90-minute turnaround · Turnitin AI report included",
     previewLabel: "Revision sample",
     previewMeta: "600 words · HK$85",
     beforeLabel: "Before",
@@ -597,38 +605,38 @@ const en: Dictionary = {
       { words: "3,000 words", amount: "HK$247" },
     ],
     cta: "Get a quote",
-    note: "Tiered rates apply progressively to words above 600. Rush fees are added separately. Final arrangements are confirmed once the draft and requirements are agreed.",
-    rushTitle: "Three turnaround options",
-    rushDescription:
-      "The fee reserves a time slot; it is not a guarantee of any result. Time starts when all three start conditions are met.",
-    rushColumns: {
-      tier: "Option",
+    note: "Tiered rates apply progressively to words above 600; the tier fee is added separately. Examples are calculated on the Balanced tier. The turnaround clock starts once payment, an openable file, and the requirements are all confirmed.",
+    gearTitle: "Three processing tiers",
+    gearDescription:
+      "The tier fee covers processing depth and a reserved time slot; it is not a guarantee of any result. Time starts when all three start conditions are met.",
+    gearColumns: {
+      tier: "Tier",
       time: "Target",
-      fee: "Rush fee",
+      fee: "Tier fee",
       note: "Availability",
     },
-    rushRows: [
+    gearRows: [
       {
-        tier: "Standard",
-        time: "90 minutes",
-        fee: "+HK$0",
-        note: "Most orders",
-      },
-      {
-        tier: "Priority",
+        tier: "Express",
         time: "60 minutes",
         fee: "+HK$30",
-        note: "Subject to capacity",
+        note: "Fastest return; the standard tier for non-academic drafts",
       },
       {
-        tier: "Urgent",
-        time: "30 minutes",
+        tier: "Balanced",
+        time: "90 minutes",
+        fee: "+HK$0",
+        note: "Recommended for academic work",
+      },
+      {
+        tier: "Quality",
+        time: "180 minutes",
         fee: "+HK$60",
-        note: "600 words or fewer, or manual intake",
+        note: "Deep treatment for demanding drafts",
       },
     ],
-    manualNote:
-      "For a 30-minute request above 600 words, contact us on WhatsApp for manual intake. We will not automatically accept the order or promise the turnaround.",
+    gearNote:
+      "Non-academic drafts are always handled on the Express tier; academic drafts can choose any of the three. For special arrangements, contact us on WhatsApp.",
   },
   trust: {
     eyebrow: "About us",
@@ -726,11 +734,11 @@ const en: Dictionary = {
     eyebrow: "Instant quote",
     title: "See the price before you send a draft.",
     description:
-      "Enter your word count for an estimate and choose a 90-, 60-, or 30-minute turnaround. Your details are turned into a quote summary you can paste into WhatsApp.",
+      "Pick a document type and a processing tier, enter your word count for an instant estimate, and your details become a quote summary you can paste into WhatsApp.",
     bullets: [
       "No account or contact details needed",
       "Instant word-count estimate",
-      "Three rush turnaround options",
+      "Express / Balanced / Quality tiers",
       "Payment by Alipay HK",
     ],
     carousellTitle: "Prefer to handle it on Carousell?",
@@ -757,11 +765,21 @@ const en: Dictionary = {
       language: "Draft language",
       languageOptions: ["Chinese", "English", "Bilingual"],
       documentType: "Document type",
-      documentOptions: ["Essay", "Thesis / chapter", "Abstract", "Other"],
-      rush: "Turnaround",
-      rushOptions: ["Standard 90 minutes", "Priority 60 minutes", "Urgent 30 minutes"],
-      rushHint:
-        "The 30-minute option is limited to 600 words or fewer; longer drafts require manual intake.",
+      docKindOptions: ["Academic", "Non-academic"],
+      docKindHints: [
+        "Essays, thesis chapters, abstracts, reports",
+        "General articles, cover letters, personal statements",
+      ],
+      gear: "Processing tier",
+      gearOptions: ["Express", "Balanced", "Quality"],
+      gearFeeIncluded: "No extra fee",
+      gearDescriptions: [
+        "Fastest return: delivered straight after a single processing pass. Best for tight deadlines.",
+        "Standard treatment: restructuring followed by itemised repair. Recommended for academic work.",
+        "Deepest treatment: multiple restructuring and repair rounds for demanding academic drafts.",
+      ],
+      gearNonAcademicNote: "Non-academic drafts are always handled on the Express tier.",
+      gearMinutesSuffix: "minute delivery",
       words: "Word count",
       wordsPlaceholder: "e.g. 600",
       wordsHint: "Use the word count from your writing app.",
@@ -781,12 +799,9 @@ const en: Dictionary = {
       words: "Words",
       wordSuffix: "words",
       baseAmount: "Word-count fee",
-      rushFee: "Rush fee",
+      gearFee: "Tier fee",
       total: "Estimated total",
       empty: "Enter a word count to see your quote",
-      rushLabel: "Turnaround",
-      urgentBlocked:
-        "The 30-minute option is limited to 600 words or fewer. Choose 60 or 90 minutes, or contact us on WhatsApp for manual intake.",
       includedNote: "Includes the first 600 words",
       id: "Quote ID",
       saving: "Creating quote ID…",
@@ -795,15 +810,13 @@ const en: Dictionary = {
       copy: "Copy quote summary",
       copied: "Copied",
       localNote: "Instant estimate only — no order has been created.",
-      note: "Tiered rates apply progressively; rush fees are added separately. The turnaround clock starts once payment, an openable file, and the requirements are all confirmed.",
+      note: "Tiered rates apply progressively; the tier fee is added separately. The turnaround clock starts once payment, an openable file, and the requirements are all confirmed.",
     },
     submit: "Copy quote & open WhatsApp",
     submitting: "Preparing your quote…",
     errors: {
       name: "Please add your name.",
       words: "Please enter a valid word count.",
-      rush:
-        "The 30-minute option is limited to 600 words or fewer. Choose 60 or 90 minutes, or contact us for manual intake.",
       consent: "Please confirm the service terms first.",
       network:
         "We could not submit the order. Please try again or continue on WhatsApp or Carousell.",
@@ -820,8 +833,9 @@ const en: Dictionary = {
       track: "View order status",
       quote: "Estimated total",
       words: "Word count",
-      rush: "Turnaround",
-      rushFee: "Rush fee",
+      docKind: "Document type",
+      gear: "Processing tier",
+      gearFee: "Tier fee",
       copy: "Copy quote summary",
       copied: "Copied",
       carousell: "Continue on Carousell",
@@ -842,12 +856,12 @@ const en: Dictionary = {
       {
         question: "How is the quote calculated?",
         answer:
-          "The first 600 words are HK$85. Words 601–1,200 cost HK$0.08 each; words 1,201–1,800 cost HK$0.07 each; words 1,801 and above cost HK$0.06 each. The tiers apply progressively to the words above 600, and rush fees are added separately.",
+          "The first 600 words are HK$85. Words 601–1,200 cost HK$0.08 each; words 1,201–1,800 cost HK$0.07 each; words 1,801 and above cost HK$0.06 each. The tiers apply progressively to the words above 600, and the tier fee is added separately.",
       },
       {
-        question: "What rush options are available?",
+        question: "What processing tiers are available?",
         answer:
-          "Standard 90-minute turnaround has no extra fee. Priority 60 minutes adds HK$30. Urgent 30 minutes adds HK$60. The 30-minute option is limited to 600 words or fewer; longer drafts require manual intake.",
+          "Express (60 minutes) adds HK$30; Balanced (90 minutes) has no extra fee; Quality (180 minutes) adds HK$60. Non-academic drafts are always handled on the Express tier; academic drafts can choose any of the three.",
       },
       {
         question: "When does the turnaround clock start?",
@@ -855,14 +869,14 @@ const en: Dictionary = {
           "Only when payment is confirmed, the file opens, and the requirements are confirmed. If any one of the three is missing, the clock does not start. Time lost to late files or replies from the customer does not count toward the turnaround.",
       },
       {
-        question: "Can you handle more than 600 words in 30 minutes?",
+        question: "Can non-academic drafts use other tiers?",
         answer:
-          "We do not automatically accept that. The 30-minute option is limited to 600 words or fewer. Longer drafts move to manual intake, and we confirm capacity separately; a 30-minute delivery is not automatically promised.",
+          "No. Non-academic drafts are always handled on the Express tier (60 minutes). Academic drafts can choose Express, Balanced, or Quality.",
       },
       {
-        question: "What happens if a rush order is late?",
+        question: "What happens if an order is late?",
         answer:
-          "If a 60- or 30-minute rush order is more than 10 minutes late, the full rush fee (HK$30 or HK$60) is refunded and the work is still delivered. If a standard 90-minute order is late, the next rush fee is waived. Compensation is limited to the rush fee and does not cover grades, AI detection results, or other indirect losses.",
+          "If an Express or Quality order is more than 10 minutes late, the full tier fee (HK$30 or HK$60) is refunded and the work is still delivered. If a Balanced order (90 minutes) is late, the next Express tier fee is waived. Compensation is limited to the tier fee and does not cover grades, AI detection results, or other indirect losses.",
       },
       {
         question: "Can you edit only part of a document?",
@@ -907,7 +921,7 @@ const en: Dictionary = {
     description: "Get an instant quote, or talk to us directly.",
     primary: "Get an instant quote",
     secondary: "Chat on WhatsApp",
-    note: "From HK$85 for 600 words · Standard 90-minute turnaround · Turnitin AI report included",
+    note: "From HK$85 · Balanced 90-minute turnaround · Turnitin AI report included",
   },
   footer: {
     tagline:
@@ -935,14 +949,14 @@ const en: Dictionary = {
           "The clock starts only when payment is confirmed, the file opens, and the requirements are confirmed. If any one of the three is missing, it does not start.",
       },
       {
-        title: "The 30-minute limit",
+        title: "Tiers and targets",
         body:
-          "The 30-minute option is limited to 600 words or fewer. Longer drafts always move to manual intake and are not automatically promised a 30-minute turnaround.",
+          "Express 60 minutes, Balanced 90 minutes, Quality 180 minutes. Non-academic drafts are always handled on the Express tier.",
       },
       {
         title: "Late-delivery compensation",
         body:
-          "If a 60- or 30-minute rush order is more than 10 minutes late, the full rush fee (HK$30 or HK$60) is refunded and the work is still delivered. If a standard 90-minute order is late, the next rush fee is waived.",
+          "If an Express or Quality order is more than 10 minutes late, the full tier fee (HK$30 or HK$60) is refunded and the work is still delivered. If a Balanced order is late, the next Express tier fee is waived.",
       },
       {
         title: "No outcome guarantee",

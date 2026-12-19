@@ -6,6 +6,7 @@ import { ArrowRight, ExternalLink, MessageCircle } from "lucide-react";
 import { useSite } from "@/components/providers";
 import { LanguageToggle, ThemeToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
+import { detectorCopy } from "@/lib/detector-copy";
 import { CAROUSELL_LISTING_URL, WHATSAPP_URL } from "@/lib/site";
 
 /**
@@ -13,10 +14,11 @@ import { CAROUSELL_LISTING_URL, WHATSAPP_URL } from "@/lib/site";
  * breakpoint; the section links appear once there is room for them.
  */
 export function SiteHeader() {
-  const { copy } = useSite();
+  const { copy, locale } = useSite();
 
   const links = [
     { href: "/#services", label: copy.nav.services },
+    { href: "/detector", label: detectorCopy[locale].nav },
     { href: "/#process", label: copy.nav.process },
     { href: "/#about", label: copy.nav.about },
     { href: "/#pricing", label: copy.nav.pricing },

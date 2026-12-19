@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ExternalLink, MessageCircle } from "lucide-react";
 
 import { useSite } from "@/components/providers";
+import { detectorCopy } from "@/lib/detector-copy";
 import {
   CAROUSELL_LISTING_URL,
   CAROUSELL_SELLER_URL,
@@ -13,10 +14,11 @@ import {
 
 /** Quiet footer with navigation, Carousell contact, and service disclaimers. */
 export function SiteFooter() {
-  const { copy } = useSite();
+  const { copy, locale } = useSite();
 
   const links = [
     { href: "/#services", label: copy.footer.services },
+    { href: "/detector", label: detectorCopy[locale].nav },
     { href: "/#about", label: copy.footer.about },
     { href: "/#pricing", label: copy.footer.pricing },
     { href: "/#order", label: copy.footer.order },

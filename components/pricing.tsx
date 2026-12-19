@@ -97,10 +97,10 @@ export function Pricing() {
         <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
           <div className="border-b border-border px-5 py-5 sm:px-6">
             <h3 className="text-sm font-medium text-foreground">
-              {copy.pricing.rushTitle}
+              {copy.pricing.gearTitle}
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              {copy.pricing.rushDescription}
+              {copy.pricing.gearDescription}
             </p>
           </div>
 
@@ -109,21 +109,21 @@ export function Pricing() {
               <thead className="bg-muted/40 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-medium">
-                    {copy.pricing.rushColumns.tier}
+                    {copy.pricing.gearColumns.tier}
                   </th>
                   <th className="px-5 py-3 font-medium">
-                    {copy.pricing.rushColumns.time}
+                    {copy.pricing.gearColumns.time}
                   </th>
                   <th className="px-5 py-3 font-medium">
-                    {copy.pricing.rushColumns.fee}
+                    {copy.pricing.gearColumns.fee}
                   </th>
                   <th className="px-5 py-3 font-medium">
-                    {copy.pricing.rushColumns.note}
+                    {copy.pricing.gearColumns.note}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {copy.pricing.rushRows.map((row) => (
+                {copy.pricing.gearRows.map((row) => (
                   <tr key={row.tier}>
                     <td className="px-5 py-4 font-medium text-foreground">
                       {row.tier}
@@ -144,7 +144,7 @@ export function Pricing() {
           </div>
 
           <p className="border-t border-border px-5 py-4 text-xs leading-relaxed text-muted-foreground sm:px-6">
-            {copy.pricing.manualNote}{" "}
+            {copy.pricing.gearNote}{" "}
             <a
               href={WHATSAPP_URL}
               target="_blank"

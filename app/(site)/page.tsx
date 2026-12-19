@@ -1,4 +1,5 @@
 import { Cta } from "@/components/cta";
+import { DetectorPromo } from "@/components/detector-promo";
 import { Faq } from "@/components/faq";
 import { Features } from "@/components/features";
 import { Hero } from "@/components/hero";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <Hero />
       <Features />
       <HowItWorks />
+      <DetectorPromo />
       <Trust />
       <WhyDirect />
       <Pricing />

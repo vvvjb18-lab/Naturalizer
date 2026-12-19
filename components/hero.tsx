@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, Check, MessageCircle, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, MessageCircle, ScanSearch, Sparkles } from "lucide-react";
 
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
@@ -11,11 +12,18 @@ import { WHATSAPP_URL } from "@/lib/site";
  * before/after excerpt that makes the human edit tangible.
  */
 export function Hero() {
-  const { copy } = useSite();
+  const { copy, locale } = useSite();
 
   return (
     <section className="relative border-b border-border/60">
-      <div className="mx-auto w-full max-w-6xl px-6 pb-20 pt-20 text-center md:pb-28 md:pt-28">
+      <div className="mx-auto w-full max-w-6xl px-6 pb-20 pt-16 text-center md:pb-28 md:pt-24">
+        <div className="mb-5 flex justify-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
+            {locale === "zh"
+              ? "臨時測試版（尚未正式上線）· 專營兩項服務：Turnitin 機率檢測 ＋ 高學術品質降 AI 改寫"
+              : "Temporary Test Preview (Pre-launch) · Two core services: Turnitin AI Pre-Screen + High-Quality Academic Rewriting"}
+          </span>
+        </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3.5 py-1 text-xs text-muted-foreground">
           <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           {copy.hero.badge}
@@ -45,7 +53,10 @@ export function Hero() {
             variant="outline"
             className="w-full rounded-full sm:w-auto"
           >
-            <a href="#pricing">{copy.hero.secondary}</a>
+            <Link href="/detector">
+              <ScanSearch className="h-4 w-4" aria-hidden="true" />
+              {locale === "zh" ? "Turnitin 機率檢測（測試）" : "Turnitin AI Check (Beta)"}
+            </Link>
           </Button>
         </div>
 

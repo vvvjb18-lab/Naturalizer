@@ -9,20 +9,27 @@ import {
   ClipboardCheck,
   Copy,
   ExternalLink,
+  Gem,
+  GraduationCap,
   Loader2,
   MessageCircle,
+  PenLine,
+  Scale,
   ShieldCheck,
+  Zap,
 } from "lucide-react";
 
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-  calculateQuote,
+  calculateGearQuote,
   formatHKD,
-  RUSH_TIERS,
-  type RushTier,
+  GEAR_TIERS,
+  PRICING,
+  type GearTier,
 } from "@/lib/pricing";
+import { cn } from "@/lib/utils";
 import {
   CAROUSELL_LISTING_URL,
   CAROUSELL_SELLER_URL,
@@ -32,7 +39,7 @@ import {
 } from "@/lib/site";
 
 type LanguageValue = "zh" | "en" | "bilingual";
-type DocumentValue = "essay" | "thesis" | "abstract" | "other";
+type DocKind = "academic" | "nonacademic";
 type Status = "idle" | "loading" | "done";
 
 const referralValues = [
@@ -50,8 +57,8 @@ interface FormValues {
   name: string;
   referral: ReferralValue;
   language: LanguageValue;
-  documentType: DocumentValue;
-  rush: RushTier;
+  docKind: DocKind;
+  gear: GearTier;
   words: string;
   deadline: string;
   notes: string;
@@ -61,29 +68,34 @@ interface FormValues {
 interface FormErrors {
   name?: string;
   words?: string;
-  rush?: string;
   consent?: string;
   form?: string;
 }
 
 const languageValues: LanguageValue[] = ["zh", "en", "bilingual"];
-const documentValues: DocumentValue[] = [
-  "essay",
-  "thesis",
-  "abstract",
-  "other",
-];
+const docKindValues: DocKind[] = ["academic", "nonacademic"];
 
 const initialValues: FormValues = {
   name: "",
   referral: "",
   language: "bilingual",
-  documentType: "essay",
-  rush: "standard",
+  docKind: "academic",
+  gear: "balanced",
   words: "",
   deadline: "",
   notes: "",
   consent: false,
+};
+
+const gearIcons: Record<GearTier, typeof Zap> = {
+  quick: Zap,
+  balanced: Scale,
+  quality: Gem,
+};
+
+const docKindIcons: Record<DocKind, typeof GraduationCap> = {
+  academic: GraduationCap,
+  nonacademic: PenLine,
 };
 
 const inputClass =
@@ -108,19 +120,25 @@ export function OrderSection() {
   const wordCount = Number.parseInt(values.words, 10);
   const quote = useMemo(
     () =>
-      calculateQuote(
+      calculateGearQuote(
         Number.isFinite(wordCount) ? wordCount : 0,
-        values.rush
+        values.gear
       ),
-    [wordCount, values.rush]
+    [wordCount, values.gear]
   );
 
   const languageLabel =
     copy.order.fields.languageOptions[languageValues.indexOf(values.language)];
-  const documentLabel =
-    copy.order.fields.documentOptions[documentValues.indexOf(values.documentType)];
-  const rushLabel =
-    copy.order.fields.rushOptions[RUSH_TIERS.indexOf(values.rush)];
+  const docKindLabel =
+    copy.order.fields.docKindOptions[docKindValues.indexOf(values.docKind)];
+  const gearLabel =
+    copy.order.fields.gearOptions[GEAR_TIERS.indexOf(values.gear)];
+  const gearMinutes = PRICING.gears[values.gear].minutes;
+  const gearMinutesLabel =
+    locale === "zh"
+      ? `${gearMinutes} ${copy.order.fields.gearMinutesSuffix}`
+      : `${gearMinutes}-${copy.order.fields.gearMinutesSuffix}`;
+  const gearLocked = values.docKind === "nonacademic";
   const referralLabel = values.referral
     ? copy.order.fields.referralOptions[
         referralValues.indexOf(values.referral)
@@ -136,9 +154,19 @@ export function OrderSection() {
     setErrors((current) => ({
       ...current,
       [key]: undefined,
-      ...(key === "words" || key === "rush" ? { rush: undefined } : {}),
+      ...(key === "words" ? { words: undefined } : {}),
       form: undefined,
     }));
+  }
+
+  function updateDocKind(kind: DocKind) {
+    setValues((current) => ({
+      ...current,
+      docKind: kind,
+      // Non-academic drafts are always handled on the Express tier.
+      gear: kind === "nonacademic" ? "quick" : current.gear,
+    }));
+    setErrors((current) => ({ ...current, form: undefined }));
   }
 
   function validate() {
@@ -147,9 +175,6 @@ export function OrderSection() {
     if (!values.name.trim()) nextErrors.name = copy.order.errors.name;
     if (!Number.isFinite(wordCount) || wordCount < 1) {
       nextErrors.words = copy.order.errors.words;
-    }
-    if (values.rush === "urgent" && wordCount > 600) {
-      nextErrors.rush = copy.order.errors.rush;
     }
     if (!values.consent) nextErrors.consent = copy.order.errors.consent;
 
@@ -164,13 +189,13 @@ export function OrderSection() {
       referralLabel
         ? `${copy.order.fields.referral}: ${referralLabel}`
         : null,
+      `${copy.order.fields.documentType}: ${docKindLabel}`,
+      `${copy.order.fields.gear}: ${gearLabel}（${gearMinutesLabel}）`,
       `${copy.order.fields.language}: ${languageLabel}`,
-      `${copy.order.fields.documentType}: ${documentLabel}`,
       `${copy.order.fields.words}: ${quote.words}`,
-      `${copy.order.fields.rush}: ${rushLabel}`,
       `${copy.order.quote.baseAmount}: ${formatHKD(quote.baseAmount, locale)}`,
-      quote.rushFee > 0
-        ? `${copy.order.quote.rushFee}: ${formatHKD(quote.rushFee, locale)}`
+      quote.gearFee > 0
+        ? `${copy.order.quote.gearFee}: ${formatHKD(quote.gearFee, locale)}`
         : null,
       `${copy.order.quote.total}: ${formatHKD(quote.amount, locale)}`,
       values.deadline
@@ -371,10 +396,18 @@ export function OrderSection() {
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-xs text-muted-foreground">
-                    {copy.order.success.rush}
+                    {copy.order.success.docKind}
                   </dt>
                   <dd className="text-sm tabular-nums text-foreground">
-                    {rushLabel}
+                    {docKindLabel}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-xs text-muted-foreground">
+                    {copy.order.success.gear}
+                  </dt>
+                  <dd className="text-sm tabular-nums text-foreground">
+                    {gearLabel} · {gearMinutesLabel}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
@@ -385,13 +418,13 @@ export function OrderSection() {
                     {formatHKD(quote.baseAmount, locale)}
                   </dd>
                 </div>
-                {quote.rushFee > 0 ? (
+                {quote.gearFee > 0 ? (
                   <div className="flex items-center justify-between gap-4 py-3">
                     <dt className="text-xs text-muted-foreground">
-                      {copy.order.success.rushFee}
+                      {copy.order.success.gearFee}
                     </dt>
                     <dd className="text-sm tabular-nums text-foreground">
-                      {formatHKD(quote.rushFee, locale)}
+                      {formatHKD(quote.gearFee, locale)}
                     </dd>
                   </div>
                 ) : null}
@@ -481,6 +514,130 @@ export function OrderSection() {
                   disabled={isLoading}
                   className="grid gap-5 sm:grid-cols-2"
                 >
+                  <div className="sm:col-span-2">
+                    <span className="text-sm font-medium text-foreground">
+                      {copy.order.fields.documentType}
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label={copy.order.fields.documentType}
+                      className="mt-2 grid gap-2 sm:grid-cols-2"
+                    >
+                      {docKindValues.map((kind, index) => {
+                        const selected = values.docKind === kind;
+                        const Icon = docKindIcons[kind];
+                        return (
+                          <button
+                            key={kind}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => updateDocKind(kind)}
+                            className={cn(
+                              "flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                              selected
+                                ? "border-primary/60 bg-primary/5"
+                                : "border-border bg-background hover:border-primary/40 hover:bg-muted/40"
+                            )}
+                          >
+                            <Icon
+                              className={cn(
+                                "mt-0.5 h-4 w-4 shrink-0",
+                                selected
+                                  ? "text-primary"
+                                  : "text-muted-foreground"
+                              )}
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0">
+                              <span className="block text-sm font-medium text-foreground">
+                                {copy.order.fields.docKindOptions[index]}
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                                {copy.order.fields.docKindHints[index]}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <span className="text-sm font-medium text-foreground">
+                      {copy.order.fields.gear}
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label={copy.order.fields.gear}
+                      className="mt-2 grid gap-2 sm:grid-cols-3"
+                    >
+                      {GEAR_TIERS.map((tier, index) => {
+                        const selected = values.gear === tier;
+                        const disabled = gearLocked && tier !== "quick";
+                        const config = PRICING.gears[tier];
+                        const Icon = gearIcons[tier];
+                        return (
+                          <button
+                            key={tier}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            disabled={disabled}
+                            onClick={() => updateValue("gear", tier)}
+                            className={cn(
+                              "rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                              selected
+                                ? "border-primary/60 bg-primary/5"
+                                : "border-border bg-background hover:border-primary/40 hover:bg-muted/40",
+                              disabled &&
+                                "cursor-not-allowed opacity-50 hover:border-border hover:bg-background"
+                            )}
+                          >
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                                <Icon
+                                  className={cn(
+                                    "h-4 w-4 shrink-0",
+                                    selected
+                                      ? "text-primary"
+                                      : "text-muted-foreground"
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                {copy.order.fields.gearOptions[index]}
+                              </span>
+                              <span
+                                className={cn(
+                                  "shrink-0 rounded-full px-2 py-0.5 text-[11px] tabular-nums",
+                                  selected
+                                    ? "bg-primary/10 text-primary"
+                                    : "bg-muted text-muted-foreground"
+                                )}
+                              >
+                                {config.fee > 0
+                                  ? `+HK$${config.fee}`
+                                  : copy.order.fields.gearFeeIncluded}
+                              </span>
+                            </span>
+                            <span className="mt-1.5 block text-xs text-muted-foreground">
+                              {locale === "zh"
+                                ? `${config.minutes} ${copy.order.fields.gearMinutesSuffix}`
+                                : `${config.minutes}-${copy.order.fields.gearMinutesSuffix}`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                      {gearLocked
+                        ? copy.order.fields.gearNonAcademicNote
+                        : copy.order.fields.gearDescriptions[
+                            GEAR_TIERS.indexOf(values.gear)
+                          ]}
+                    </p>
+                  </div>
+
                   <div>
                     <label
                       htmlFor="order-name"
@@ -600,43 +757,6 @@ export function OrderSection() {
 
                   <div>
                     <label
-                      htmlFor="order-document"
-                      className="text-sm font-medium text-foreground"
-                    >
-                      {copy.order.fields.documentType}
-                    </label>
-                    <div className="relative mt-2">
-                      <select
-                        id="order-document"
-                        value={values.documentType}
-                        onChange={(event) =>
-                          updateValue(
-                            "documentType",
-                            event.target.value as DocumentValue
-                          )
-                        }
-                        className={selectClass}
-                      >
-                        {copy.order.fields.documentOptions.map(
-                          (option, index) => (
-                            <option
-                              key={documentValues[index]}
-                              value={documentValues[index]}
-                            >
-                              {option}
-                            </option>
-                          )
-                        )}
-                      </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
                       htmlFor="order-words"
                       className="text-sm font-medium text-foreground"
                     >
@@ -673,61 +793,6 @@ export function OrderSection() {
                         className="mt-1.5 text-xs text-muted-foreground"
                       >
                         {copy.order.fields.wordsHint}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="order-rush"
-                      className="text-sm font-medium text-foreground"
-                    >
-                      {copy.order.fields.rush}
-                    </label>
-                    <div className="relative mt-2">
-                      <select
-                        id="order-rush"
-                        value={values.rush}
-                        onChange={(event) =>
-                          updateValue("rush", event.target.value as RushTier)
-                        }
-                        aria-invalid={Boolean(errors.rush)}
-                        aria-describedby={
-                          errors.rush ? "rush-error" : "rush-description"
-                        }
-                        className={selectClass}
-                      >
-                        {copy.order.fields.rushOptions.map((option, index) => (
-                          <option key={RUSH_TIERS[index]} value={RUSH_TIERS[index]}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    {errors.rush ? (
-                      <p
-                        id="rush-error"
-                        className="mt-1.5 text-xs text-destructive"
-                      >
-                        {errors.rush}
-                      </p>
-                    ) : quote.words > 0 && !quote.rushEligible ? (
-                      <p
-                        id="rush-description"
-                        className="mt-1.5 text-xs leading-relaxed text-destructive"
-                      >
-                        {copy.order.quote.urgentBlocked}
-                      </p>
-                    ) : (
-                      <p
-                        id="rush-description"
-                        className="mt-1.5 text-xs leading-relaxed text-muted-foreground"
-                      >
-                        {copy.order.fields.rushHint}
                       </p>
                     )}
                   </div>
@@ -788,7 +853,7 @@ export function OrderSection() {
                           {quote.words > 0
                             ? `${quote.words.toLocaleString(
                                 locale === "zh" ? "zh-HK" : "en-HK"
-                              )} ${copy.order.quote.wordSuffix} · ${rushLabel}`
+                              )} ${copy.order.quote.wordSuffix} · ${gearLabel} · ${gearMinutesLabel}`
                             : copy.order.quote.empty}
                         </p>
                       </div>
@@ -812,11 +877,11 @@ export function OrderSection() {
                             {formatHKD(quote.baseAmount, locale)}
                           </span>
                         </div>
-                        {quote.rushFee > 0 ? (
+                        {quote.gearFee > 0 ? (
                           <div className="flex items-center justify-between gap-4">
-                            <span>{copy.order.quote.rushFee}</span>
+                            <span>{copy.order.quote.gearFee}</span>
                             <span className="tabular-nums text-foreground">
-                              {formatHKD(quote.rushFee, locale)}
+                              {formatHKD(quote.gearFee, locale)}
                             </span>
                           </div>
                         ) : null}
@@ -827,12 +892,6 @@ export function OrderSection() {
                           </span>
                         </div>
                       </div>
-                    ) : null}
-
-                    {quote.words > 0 && !quote.rushEligible ? (
-                      <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[11px] leading-relaxed text-destructive">
-                        {copy.order.quote.urgentBlocked}
-                      </p>
                     ) : null}
 
                     <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
@@ -917,9 +976,7 @@ export function OrderSection() {
                       type="submit"
                       size="lg"
                       className="w-full rounded-lg"
-                      disabled={
-                        isLoading || (quote.words > 0 && !quote.rushEligible)
-                      }
+                      disabled={isLoading}
                     >
                       {isLoading ? (
                         <>

@@ -5,6 +5,8 @@
 
 # next.js
 /.next/
+__pycache__/
+*.pyc
 /out/
 
 # production

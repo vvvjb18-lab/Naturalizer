@@ -1,14 +1,20 @@
 /**
- * Published price rules:
- * - First 600 words: HK$85.
- * - Words 601–1,200: HK$0.08 each.
- * - Words 1,201–1,800: HK$0.07 each.
- * - Words 1,801 and above: HK$0.06 each (rate floor).
+ * Processing tiers (the public pricing model):
+ * - Express: 60 minutes, +HK$30 (fastest return, single pass).
+ * - Balanced: 90 minutes, +HK$0 (restructuring plus itemised repair).
+ * - Quality: 180 minutes, +HK$60 (multiple rounds, deepest treatment).
  *
- * Rush fees are added after the word-based price:
- * - Standard (90 minutes): +HK$0
- * - Priority (60 minutes): +HK$30
- * - Urgent (30 minutes): +HK$60, limited to 600 words or manual intake.
+ * Non-academic drafts are always handled on the Express tier; that rule
+ * lives in the form, not here.
+ */
+export const GEAR_TIERS = ["quick", "balanced", "quality"] as const;
+
+export type GearTier = (typeof GEAR_TIERS)[number];
+
+/**
+ * Legacy rush tiers. The stored-order flow (git tag `order-flow-v1`) and the
+ * Supabase schema still persist `rush`; kept so the dormant backend and any
+ * existing records keep rendering. New public intake uses gears only.
  */
 export const RUSH_TIERS = ["standard", "priority", "urgent"] as const;
 
@@ -22,6 +28,11 @@ export const PRICING = {
     { upTo: 1800, rate: 0.07 },
     { upTo: null, rate: 0.06 },
   ],
+  gears: {
+    quick: { minutes: 60, fee: 30 },
+    balanced: { minutes: 90, fee: 0 },
+    quality: { minutes: 180, fee: 60 },
+  },
   rush: {
     standard: { minutes: 90, fee: 0 },
     priority: { minutes: 60, fee: 30 },
@@ -29,6 +40,15 @@ export const PRICING = {
   },
   urgentMaxWords: 600,
 } as const;
+
+export interface GearQuote {
+  words: number;
+  baseAmount: number;
+  gear: GearTier;
+  gearMinutes: number;
+  gearFee: number;
+  amount: number;
+}
 
 export interface Quote {
   words: number;
@@ -38,6 +58,13 @@ export interface Quote {
   rushFee: number;
   rushEligible: boolean;
   amount: number;
+}
+
+export function isGearTier(value: unknown): value is GearTier {
+  return (
+    typeof value === "string" &&
+    (GEAR_TIERS as readonly string[]).includes(value)
+  );
 }
 
 export function isRushTier(value: unknown): value is RushTier {
@@ -71,6 +98,24 @@ function calculateBaseAmount(words: number) {
   }
 
   return roundCurrency(amount);
+}
+
+export function calculateGearQuote(
+  words: number,
+  gear: GearTier = "balanced"
+): GearQuote {
+  const safeWords = Number.isFinite(words) ? Math.max(0, Math.floor(words)) : 0;
+  const baseAmount = calculateBaseAmount(safeWords);
+  const gearConfig = PRICING.gears[gear];
+
+  return {
+    words: safeWords,
+    baseAmount,
+    gear,
+    gearMinutes: gearConfig.minutes,
+    gearFee: gearConfig.fee,
+    amount: roundCurrency(baseAmount + gearConfig.fee),
+  };
 }
 
 export function calculateQuote(

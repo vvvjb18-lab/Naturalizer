@@ -33,23 +33,23 @@ const zhTerms: LegalDocument = {
     {
       title: "2. 報價與確認",
       paragraphs: [
-        "網站上的價格是按字數及所選時效計算的估算。首 600 字為 HK$85，其後按分層費率累進計算；急單附加費另計。最終價格、交期及修改範圍，以雙方在接單時確認的內容為準。",
+        "網站上的價格是按字數及所選處理檔位計算的估算。首 600 字為 HK$85，其後按分層費率累進計算；檔位費另計。最終價格、交期及修改範圍，以雙方在接單時確認的內容為準。",
         "如稿件長度、語言、格式或需求與原先申報不同，我們可重新報價。",
       ],
     },
     {
       title: "3. 交付與修改",
       paragraphs: [
-        "標準服務包括一輪文字修訂。交付格式、方式和時間會於接單時確認；90／60／30 分鐘時效適用第 4 條的規則。",
+        "標準服務包括一輪文字修訂。交付格式、方式和時間會於接單時確認；各處理檔位的時效適用第 4 條的規則。",
         "如你要求在確認範圍以外額外修改，可能另行收費。因你延遲提供資料、稿件或回覆而造成的延誤，不視為我們違約。",
       ],
     },
     {
-      title: "4. 時效、急單與補償",
+      title: "4. 時效、檔位與補償",
       paragraphs: [
-        "時效承諾只適用於已確認的急單。時鐘由以下三項全部齊備起計：付款確認、檔案可開啟、需求確認完成。任何一項未完成，時效不會起算。",
-        "30 分鐘時效只限 600 字或以下。超過 600 字的 30 分鐘要求，只會按手動接單處理，不構成自動接受或承諾。",
-        "急單（60／30 分鐘）超過目標時間 10 分鐘以上，我們會退還該訂單的全額急單附加費（HK$30／HK$60），並繼續交付服務。標準 90 分鐘超過目標時間，下一次訂單的急單附加費全免。",
+        "時效承諾只適用於已確認的訂單。時鐘由以下三項全部齊備起計：付款確認、檔案可開啟、需求確認完成。任何一項未完成，時效不會起算。",
+        "處理檔位與交付目標：快速 60 分鐘、平衡 90 分鐘、質量 180 分鐘。非學術文件統一採用快速檔處理。",
+        "快速或質量檔超過目標時間 10 分鐘以上，我們會退還該訂單的全額檔位費（HK$30／HK$60），並繼續交付服務。平衡檔超過目標時間，下一次訂單的快速檔檔位費全免。",
         "上述補償是有關延誤的唯一補償安排，不影響你按香港法律享有的不可排除權利。",
       ],
     },
@@ -146,23 +146,23 @@ const enTerms: LegalDocument = {
     {
       title: "2. Quotes and confirmation",
       paragraphs: [
-        "Prices shown on the website are estimates based on word count and the selected turnaround. The first 600 words are HK$85; additional words are charged progressively by tier, and rush fees are added separately. The final price, turnaround, and revision scope are those confirmed when the order is accepted.",
+        "Prices shown on the website are estimates based on word count and the selected processing tier. The first 600 words are HK$85; additional words are charged progressively by tier, and the tier fee is added separately. The final price, turnaround, and revision scope are those confirmed when the order is accepted.",
         "We may re-quote if the length, language, format, or requirements differ from the original brief.",
       ],
     },
     {
       title: "3. Delivery and revisions",
       paragraphs: [
-        "Standard service includes one round of editing. The file format, delivery method, and deadline are confirmed when the order is accepted. The rules in section 4 apply to 90-, 60-, and 30-minute turnarounds.",
+        "Standard service includes one round of editing. The file format, delivery method, and deadline are confirmed when the order is accepted. The rules in section 4 apply to the turnaround of each processing tier.",
         "Additional changes outside the agreed scope may be charged separately. Delays caused by late files, information, or responses from you are not treated as a breach by us.",
       ],
     },
     {
-      title: "4. Turnaround, rush work, and compensation",
+      title: "4. Turnaround, processing tiers, and compensation",
       paragraphs: [
-        "A turnaround promise applies only to a confirmed rush order. The clock starts only when all three of the following are complete: payment is confirmed, the file can be opened, and the requirements are confirmed. If any one is missing, the clock does not start.",
-        "The 30-minute turnaround is limited to 600 words or fewer. A 30-minute request above 600 words is handled through manual intake only and is not automatically accepted or promised.",
-        "If a 60- or 30-minute rush order exceeds its target by more than 10 minutes, we refund the full rush fee for that order (HK$30 or HK$60) and still deliver the work. If a standard 90-minute order exceeds its target, the next order's rush fee is waived.",
+        "A turnaround promise applies only to a confirmed order. The clock starts only when all three of the following are complete: payment is confirmed, the file can be opened, and the requirements are confirmed. If any one is missing, the clock does not start.",
+        "Processing tiers and targets: Express 60 minutes, Balanced 90 minutes, Quality 180 minutes. Non-academic drafts are always handled on the Express tier.",
+        "If an Express or Quality order exceeds its target by more than 10 minutes, we refund the full tier fee for that order (HK$30 or HK$60) and still deliver the work. If a Balanced order exceeds its target, the next order's Express tier fee is waived.",
         "This compensation is the sole remedy for the delay and does not affect consumer rights that cannot be excluded under Hong Kong law.",
       ],
     },
