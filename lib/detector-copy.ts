@@ -4,24 +4,24 @@ export const detectorCopy = {
   zh: {
     nav: "AI 檢測",
     promo: {
-      eyebrow: "服務二 · 臨時測試版",
-      title: "Turnitin <20% 機率預檢：先看風險，再決定怎麼改。",
+      eyebrow: "獨立工具 · 免費測試",
+      title: "改寫前，先測 Turnitin 風險。",
       description:
-        "獨立的本地 Turnitin 機率預測器：上傳 DOCX / PDF / TXT，10–30 秒估算落入 <20%、0% 與 100% 區間的機率。正式定價 HK$3/次，臨時測試期間免費；統計分流參考，不代表 Turnitin 官方分數。",
-      cta: "體驗 AI 檢測（測試版）",
-      note: "PDF / DOCX / TXT · 常駐約 10–30 秒 · 檔案不存入資料庫",
+        "上傳 PDF、DOCX 或 TXT，10–30 秒估算落入 <20% 的本地機率；正式價 HK$9 / 5 次（單次 HK$2），測試期免費。",
+      cta: "免費試用預檢",
+      note: "PDF / DOCX / TXT · 10–30 秒 · 不入庫",
     },
     page: {
-      eyebrow: "AI 檢測 · 臨時測試版",
-      title: "Turnitin <20% 機率預檢（測試預覽）",
+      eyebrow: "Turnitin 機率預檢",
+      title: "Turnitin <20% 機率預檢",
       description:
-        "本工具採用本地 6 模型格式無關集成（無 PDF 斷行偏差）＋ Stage A 與雙微調 XLM-R 高危否決護欄，輸出 Turnitin 報告的三個機率：0%、<20%、100%。現為臨時測試版（尚未正式上線），結果為統計分流參考，不代表 Turnitin 官方分數。",
+        "本地多模型 10–30 秒估算 0%、<20%、100% 機率；屬統計參考而非官方分數，臨時測試免費。",
       privacy:
-        "檔案只送到自架推理 API 處理，完成後暫存檔立即刪除；本站不將論文內容寫入資料庫。",
-      privacyShort: "只送到自架 API",
+        "檔案只在自架伺服器即時運算，完成後立即刪除；絕不入庫或寫入資料庫。",
+      privacyShort: "自架運算 · 不入庫",
       serviceNote:
-        "服務一：全自動降 AI 學術改寫——只改高風險段落，鎖定數字、APA 引用與原 Word 排版，3–8 分鐘完成（測試期間免費）。",
-      serviceCta: "直接試用自動降 AI 改寫",
+        "風險偏高？交給自動降 AI 改寫器——只改高風險段，鎖定數字、APA 引用與原排版（測試期免費）。",
+      serviceCta: "前往自動改寫",
     },
     form: {
       fileTab: "上載檔案",
@@ -97,24 +97,24 @@ export const detectorCopy = {
   en: {
     nav: "AI check",
     promo: {
-      eyebrow: "Service 2 · Temporary Test",
-      title: "Turnitin <20% probability pre-screen before you revise.",
+      eyebrow: "Standalone Tool · Free Test",
+      title: "Pre-screen Turnitin risk before you rewrite.",
       description:
-        "Standalone local Turnitin probability estimator: upload a DOCX, PDF, or TXT essay to estimate <20%, 0%, and 100% probabilities in 10–30 seconds. Planned price HK$3/check, free during temporary testing — statistical triage only, not an official Turnitin score.",
-      cta: "Try AI Detector (Beta)",
-      note: "PDF / DOCX / TXT · ~10–30s warm · not stored in a database",
+        "Upload PDF, DOCX, or TXT for a 10–30s local <20% probability estimate. Launch HK$9 for 5 checks (HK$2 single) — free during testing.",
+      cta: "Try AI Pre-screen",
+      note: "PDF / DOCX / TXT · 10–30s · Never stored",
     },
     page: {
-      eyebrow: "AI check · Temporary Test",
-      title: "Turnitin <20% Probability Pre-Screen (Beta)",
+      eyebrow: "Turnitin Pre-Screen",
+      title: "Turnitin <20% Probability Pre-Screen",
       description:
-        "Runs our local format-invariant 6-model ensemble plus Stage A and dual-XLM-R veto guard to estimate Turnitin <20%, 0%, and 100% probabilities. Temporary test preview — statistical triage only, not an official Turnitin score.",
+        "Local multi-model estimate of 0%, <20%, and 100% probabilities in 10–30s — statistical triage only, free during testing.",
       privacy:
-        "The file is sent only to our self-hosted inference API for processing; the temporary copy is deleted when the job finishes. The site does not write paper content to a database.",
-      privacyShort: "Self-hosted API only",
+        "Processed only on our self-hosted server and deleted right after scoring. Never stored in a database.",
+      privacyShort: "Self-hosted · Auto-deleted",
       serviceNote:
-        "Service 1: Automated AI-reduction academic rewriting — rewrites only high-risk paragraphs while locking numbers, APA citations, and Word layout (free during testing).",
-      serviceCta: "Try the automated rewriter",
+        "Risk too high? Let the automated rewriter revise only high-risk paragraphs while locking citations and Word layout (free in testing).",
+      serviceCta: "Open AI Rewriter",
     },
     form: {
       fileTab: "Upload a file",

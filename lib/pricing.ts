@@ -162,21 +162,61 @@ export function formatHKD(amount: number, locale: "zh" | "en") {
  * planned launch prices.
  * ---------------------------------------------------------------------- */
 export const REWRITE_PRICING = {
-  /** Flat price covering the first `includedWords` words. */
-  basePrice: 25,
-  includedWords: 600,
-  /** Progressive rates on the words above `includedWords`. */
-  tiers: [
-    { upTo: 1500, rate: 0.03 },
-    { upTo: 3000, rate: 0.025 },
-    { upTo: null, rate: 0.02 },
-  ],
+  /** Flat base covering the first `includedWords` words. */
+  basePrice: 12,
+  includedWords: 800,
+  /** Flat rate on words above `includedWords`: HK$0.01/word (HK$1 per 100 words). */
+  tiers: [{ upTo: null as number | null, rate: 0.01 }],
   /** Hard cap per document while the service runs on a single local GPU. */
   testMaxWords: 1200,
-  /** Standalone probability check. A rewrite order includes its own checks. */
-  detectorPrice: 3,
-  detectorMaxWords: 1500,
+  /** Standalone single AI check (or HK$9 for 5 checks = HK$1.8/check). */
+  detectorPrice: 2,
+  detectorMaxWords: 2000,
 } as const;
+
+export type PricingPlanId = "check_pack" | "single_rewrite" | "semester_pass";
+
+export interface PricingPlanMeta {
+  id: PricingPlanId;
+  price: number;
+  words: number;
+  checks: number;
+  featured: boolean;
+  href: "/detector" | "/rewriter";
+}
+
+/**
+ * Planned launch packages structured with ethical decoy pricing:
+ * - check_pack (HK$9): low-barrier entry (5 AI checks)
+ * - single_rewrite (HK$19): decoy (1,500w rewrite + 1 check)
+ * - semester_pass (HK$29): hero bestseller (4,500w + 10 checks — 3x words for +HK$10)
+ */
+export const PRICING_PLANS: readonly PricingPlanMeta[] = [
+  {
+    id: "check_pack",
+    price: 9,
+    words: 0,
+    checks: 5,
+    featured: false,
+    href: "/detector",
+  },
+  {
+    id: "single_rewrite",
+    price: 19,
+    words: 1500,
+    checks: 1,
+    featured: false,
+    href: "/rewriter",
+  },
+  {
+    id: "semester_pass",
+    price: 29,
+    words: 4500,
+    checks: 10,
+    featured: true,
+    href: "/rewriter",
+  },
+] as const;
 
 export interface RewriteQuote {
   words: number;

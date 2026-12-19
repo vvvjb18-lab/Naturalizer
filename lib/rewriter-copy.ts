@@ -9,11 +9,11 @@ export const rewriterCopy = {
   zh: {
     nav: "AI 改寫",
     page: {
-      eyebrow: "服務一 · 自動降 AI 改寫",
-      badge: "臨時測試版",
-      title: "上傳論文，自動降低 AI 痕跡。",
+      eyebrow: "自動降 AI 改寫",
+      badge: "臨時測試 · 免費",
+      title: "上傳論文，自動降低 AI 風險。",
       description:
-        "全自動處理：先用本地 Turnitin 機率模型找出高風險段落，只改這些段落，鎖定數字與引用，改完再獨立複查，並附上前後對比。目前為尚未正式上線的臨時測試，免費體驗。",
+        "全自動只改高風險段落，鎖定數字、引用與 Word 排版，附獨立複查對比（測試期免費）。",
     },
     form: {
       title: "上傳稿件",
@@ -150,11 +150,11 @@ export const rewriterCopy = {
   en: {
     nav: "AI rewrite",
     page: {
-      eyebrow: "Service 1 · Automated AI-reduction rewrite",
-      badge: "Temporary test",
-      title: "Upload your paper. Lower the AI traces automatically.",
+      eyebrow: "Automated AI Rewriter",
+      badge: "Free test",
+      title: "Upload your draft. Lower AI risk automatically.",
       description:
-        "Fully automated: a local Turnitin-probability model finds the high-risk paragraphs, only those are rewritten, numbers and citations stay locked, and an independent check compares before and after. This is a temporary pre-launch test, free to try.",
+        "Rewrites only high-risk paragraphs while locking numbers, citations, and Word layout — free during testing.",
     },
     form: {
       title: "Upload your draft",
