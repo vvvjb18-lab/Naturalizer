@@ -123,6 +123,10 @@ export function BillingClient() {
         const map: Record<string, string> = zh
           ? {
               invalid_email: "請輸入有效的電郵地址。",
+              disposable_email:
+                "不支援臨時／免洗電郵，請使用常用電郵（如 Gmail、Outlook、iCloud 或大學電郵）或 Google 一鍵登入。",
+              signup_rate_limited:
+                "此網絡 24 小時內已建立多個帳戶，請使用原有帳戶登入，或改用 Google 一鍵登入。",
               password_too_short: "密碼最少需要 6 個字元。",
               email_exists: "此電郵已註冊，請切換至「登入」。",
               invalid_credentials: "電郵或密碼不正確。",
@@ -130,6 +134,10 @@ export function BillingClient() {
             }
           : {
               invalid_email: "Please enter a valid email address.",
+              disposable_email:
+                "Disposable / temporary emails are not allowed. Please use a regular email (Gmail, Outlook, iCloud, university) or Google sign-in.",
+              signup_rate_limited:
+                "Too many sign-ups from this network in the last 24h. Please sign in to your existing account or use Google sign-in.",
               password_too_short: "Password must be at least 6 characters.",
               email_exists: "This email is already registered. Please sign in.",
               invalid_credentials: "Invalid email or password.",

@@ -11,6 +11,7 @@ export interface DetectorSentence {
   prob: number;
   band: "high" | "borderline" | "low";
   words: number;
+  locked?: boolean;
 }
 
 export interface DetectorResult {
@@ -30,6 +31,8 @@ export interface DetectorResult {
   model: string;
   note: string;
   sentences?: DetectorSentence[];
+  teaser_locked?: boolean;
+  locked_count?: number;
 }
 
 export interface DetectorJob {

@@ -3,7 +3,12 @@ import { NextResponse } from "next/server";
 
 import { CREDIT_RULES, isBillingEnforced } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
-import { creditWallet, debitWallet } from "@/lib/billing/store";
+import {
+  consumeFreeTeaserCheck,
+  creditWallet,
+  debitWallet,
+  refundFreeTeaserCheck,
+} from "@/lib/billing/store";
 import {
   detectorApiConfig,
   detectorFetch,
@@ -53,6 +58,7 @@ export async function POST(request: Request) {
   const enforced = isBillingEnforced();
   let chargedUserId: string | null = null;
   let chargeRef: string | null = null;
+  let usedTeaser = false;
 
   if (enforced) {
     const user = getCurrentUser();
@@ -68,10 +74,19 @@ export async function POST(request: Request) {
       "AI probability pre-screen"
     );
     if (!debit.ok) {
-      return NextResponse.json(
-        { error: "insufficient_credits", required: CREDIT_RULES.detectorCost, balance: debit.balance },
-        { status: 402 }
-      );
+      const teaser = await consumeFreeTeaserCheck(user.id);
+      if (!teaser.ok) {
+        return NextResponse.json(
+          {
+            error: "insufficient_credits",
+            required: CREDIT_RULES.detectorCost,
+            balance: debit.balance,
+          },
+          { status: 402 }
+        );
+      }
+      usedTeaser = true;
+      chargeRef = null;
     }
     chargedUserId = user.id;
   }
@@ -82,18 +97,45 @@ export async function POST(request: Request) {
     body,
   });
 
-  if (!upstream.ok && chargedUserId && chargeRef) {
-    await creditWallet(
-      chargedUserId,
-      CREDIT_RULES.detectorCost,
-      "refund",
-      `refund:${chargeRef}`,
-      "Detector upstream error refund"
-    ).catch(() => {});
+  const text = await upstream.text();
+
+  if (!upstream.ok && chargedUserId) {
+    if (usedTeaser) {
+      await refundFreeTeaserCheck(chargedUserId).catch(() => {});
+    } else if (chargeRef) {
+      await creditWallet(
+        chargedUserId,
+        CREDIT_RULES.detectorCost,
+        "refund",
+        `refund:${chargeRef}`,
+        "Detector upstream error refund"
+      ).catch(() => {});
+    }
   }
 
-  return new Response(await upstream.text(), {
+  const res = new NextResponse(text, {
     status: upstream.status,
     headers: forwardJsonHeaders(upstream),
   });
+
+  if (upstream.ok && usedTeaser) {
+    try {
+      const parsed = JSON.parse(text) as { job_id?: string };
+      if (parsed.job_id) {
+        res.cookies.set({
+          name: "nat_teaser_job",
+          value: parsed.job_id,
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 3600,
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return res;
 }

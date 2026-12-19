@@ -106,7 +106,7 @@ export function DetectorResultPanel({
   const highSents = sentences.filter((s) => s.band === "high");
   const borderSents = sentences.filter((s) => s.band === "borderline");
   const topRisky = [...sentences]
-    .filter((s) => s.prob >= 0.35)
+    .filter((s) => s.prob >= 0.35 && !s.locked)
     .sort((a, b) => b.prob - a.prob)
     .slice(0, 5);
 
@@ -414,6 +414,17 @@ export function DetectorResultPanel({
               nonEmptyParagraphs.map((para, pIdx) => (
                 <p key={pIdx} className="leading-[1.9]">
                   {para.map((s) => {
+                    if (s.locked) {
+                      return (
+                        <span
+                          key={s.i}
+                          className="mr-1 inline select-none rounded bg-muted/80 px-1 py-0.5 text-muted-foreground blur-[4px]"
+                          aria-hidden="true"
+                        >
+                          {s.text}
+                        </span>
+                      );
+                    }
                     const isSelected = selectedSent?.i === s.i;
                     return (
                       <span
@@ -451,6 +462,29 @@ export function DetectorResultPanel({
               ))
             )}
           </div>
+
+          {result.teaser_locked ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary/20 bg-primary/[0.06] px-5 py-4 text-xs">
+              <div>
+                <p className="font-semibold text-foreground">
+                  {zh
+                    ? `免費體驗預覽：已免費標出第 1 句最高風險句，其餘 ${result.locked_count ?? 0} 句已模糊上鎖`
+                    : `Free teaser preview: top risky sentence shown; ${result.locked_count ?? 0} more flagged sentences locked`}
+                </p>
+                <p className="mt-0.5 text-muted-foreground">
+                  {zh
+                    ? "儲值點數即可解鎖完整逐句 Turnitin 高亮報告（單篇救急包 HK$38 / 7 點，或邀請 1 位同學首充即送 3 點）。"
+                    : "Top up credits to unlock full sentence-by-sentence Turnitin highlights (HK$38 for 7 credits, or invite a friend for +3 credits)."}
+                </p>
+              </div>
+              <Button asChild size="sm" className="shrink-0 rounded-full">
+                <Link href="/billing">
+                  {zh ? "儲值解鎖完整高亮" : "Unlock full highlights"}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          ) : null}
 
           {topRisky.length > 0 ? (
             <div className="border-t border-border bg-muted/20 px-5 py-4">

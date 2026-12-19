@@ -2,6 +2,12 @@ import { randomBytes } from "node:crypto";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  MAX_FREE_TEASER_CHECKS,
+  MAX_SIGNUPS_PER_IP_24H,
+  canonicalizeEmail,
+  isDisposableEmail,
+} from "@/lib/billing/anti-abuse";
 import { CREDIT_RULES, getCreditPack } from "@/lib/billing/packs";
 import { hashUserPassword, verifyUserPassword } from "@/lib/billing/session";
 
@@ -119,24 +125,42 @@ export async function registerUser(input: {
   email: string;
   password: string;
   referralCode?: string;
+  signupIp?: string | null;
+  skipDisposableCheck?: boolean;
 }): Promise<{ id: string; email: string }> {
   const email = input.email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("invalid_email");
   }
+  if (!input.skipDisposableCheck && isDisposableEmail(email)) {
+    throw new Error("disposable_email");
+  }
   if (input.password.length < 6) {
     throw new Error("password_too_short");
   }
 
+  const canonical = canonicalizeEmail(email);
   const client = db();
   const { data: existing } = await client
     .from("user_accounts")
     .select("id")
-    .eq("email", email)
+    .or(`email.eq.${email},canonical_email.eq.${canonical}`)
     .maybeSingle();
 
   if (existing) {
     throw new Error("email_exists");
+  }
+
+  if (input.signupIp && !input.skipDisposableCheck) {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count } = await client
+      .from("user_accounts")
+      .select("id", { count: "exact", head: true })
+      .eq("signup_ip", input.signupIp)
+      .gte("created_at", since);
+    if ((count ?? 0) >= MAX_SIGNUPS_PER_IP_24H) {
+      throw new Error("signup_rate_limited");
+    }
   }
 
   let referredBy: string | null = null;
@@ -162,6 +186,8 @@ export async function registerUser(input: {
       .from("user_accounts")
       .insert({
         email,
+        canonical_email: canonical,
+        signup_ip: input.signupIp ?? null,
         password_hash: passwordHash,
         is_edu_hk: isEdu,
         credits: 0,
@@ -242,14 +268,16 @@ export async function verifySupabaseAccessToken(
 export async function findOrCreateOAuthUser(input: {
   email: string;
   referralCode?: string;
+  signupIp?: string | null;
 }): Promise<{ id: string; email: string; isNew: boolean }> {
   const email = input.email.trim().toLowerCase();
+  const canonical = canonicalizeEmail(email);
   const client = db();
 
   const { data: existing } = await client
     .from("user_accounts")
     .select("id, email")
-    .eq("email", email)
+    .or(`email.eq.${email},canonical_email.eq.${canonical}`)
     .maybeSingle();
 
   if (existing?.id) {
@@ -265,8 +293,64 @@ export async function findOrCreateOAuthUser(input: {
     email,
     password: randomPassword,
     referralCode: input.referralCode,
+    signupIp: input.signupIp,
+    skipDisposableCheck: true,
   });
   return { id: created.id, email: created.email, isNew: true };
+}
+
+/**
+ * Consumes 1 of the user's 2 free teaser checks (summary + 1st risky sentence
+ * highlighted, rest blurred) when their credit balance is 0.
+ */
+export async function consumeFreeTeaserCheck(
+  userId: string
+): Promise<{ ok: boolean; remaining: number }> {
+  const client = db();
+  const { data: user } = await client
+    .from("user_accounts")
+    .select("free_teaser_used")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const used = Number(user?.free_teaser_used ?? MAX_FREE_TEASER_CHECKS);
+  if (used >= MAX_FREE_TEASER_CHECKS) {
+    return { ok: false, remaining: 0 };
+  }
+
+  const { data: updated } = await client
+    .from("user_accounts")
+    .update({
+      free_teaser_used: used + 1,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId)
+    .eq("free_teaser_used", used)
+    .select("free_teaser_used")
+    .maybeSingle();
+
+  if (!updated) {
+    return { ok: false, remaining: 0 };
+  }
+  const nowUsed = Number(updated.free_teaser_used);
+  return { ok: true, remaining: Math.max(0, MAX_FREE_TEASER_CHECKS - nowUsed) };
+}
+
+export async function refundFreeTeaserCheck(userId: string): Promise<void> {
+  const client = db();
+  const { data: user } = await client
+    .from("user_accounts")
+    .select("free_teaser_used")
+    .eq("id", userId)
+    .maybeSingle();
+  const used = Number(user?.free_teaser_used ?? 0);
+  if (used > 0) {
+    await client
+      .from("user_accounts")
+      .update({ free_teaser_used: used - 1 })
+      .eq("id", userId)
+      .eq("free_teaser_used", used);
+  }
 }
 
 export async function getUserProfile(

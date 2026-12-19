@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { extractClientIp } from "@/lib/billing/anti-abuse";
 import {
   createUserSessionToken,
   userSessionCookieOptions,
@@ -42,6 +43,7 @@ export async function POST(request: Request) {
     const user = await findOrCreateOAuthUser({
       email: verified.email,
       referralCode,
+      signupIp: extractClientIp(request),
     });
 
     const token = createUserSessionToken({ id: user.id, email: user.email });

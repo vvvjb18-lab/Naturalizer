@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { extractClientIp } from "@/lib/billing/anti-abuse";
 import {
   createUserSessionToken,
   userSessionCookieOptions,
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       email: body.email,
       password: body.password,
       referralCode: body.referralCode,
+      signupIp: extractClientIp(request),
     });
     const token = createUserSessionToken(user);
     const profile = await getUserProfile(user.id);
@@ -50,10 +52,13 @@ export async function POST(request: Request) {
     const msg = err instanceof Error ? err.message : "registration_failed";
     const status =
       msg === "invalid_email" ||
+      msg === "disposable_email" ||
       msg === "password_too_short" ||
       msg === "email_exists"
         ? 400
-        : 500;
+        : msg === "signup_rate_limited"
+          ? 429
+          : 500;
     return NextResponse.json({ error: msg }, { status });
   }
 }
