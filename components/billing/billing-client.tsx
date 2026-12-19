@@ -308,25 +308,6 @@ export function BillingClient() {
                   </svg>
                   {zh ? "使用 Google 帳戶一鍵登入" : "Continue with Google"}
                 </a>
-
-                <a
-                  href={`/api/auth/oauth?provider=azure${
-                    referralCode
-                      ? `&ref=${encodeURIComponent(referralCode)}`
-                      : ""
-                  }`}
-                  className="flex h-10 w-full items-center justify-center gap-2.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted/60"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 21 21" aria-hidden="true">
-                    <rect x="1" y="1" width="9" height="9" fill="#f25022" />
-                    <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
-                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
-                    <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
-                  </svg>
-                  {zh
-                    ? "使用 Microsoft 帳戶一鍵登入（支援 .edu.hk）"
-                    : "Continue with Microsoft (.edu.hk supported)"}
-                </a>
               </div>
 
               <div className="my-5 flex items-center gap-3 text-[11px] text-muted-foreground">
