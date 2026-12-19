@@ -1,3 +1,4 @@
+import { ComparisonTable } from "@/components/comparison-table";
 import { Cta } from "@/components/cta";
 import { DetectorPromo } from "@/components/detector-promo";
 import { Faq } from "@/components/faq";
@@ -19,6 +20,7 @@ export default function HomePage() {
       <Features />
       <HowItWorks />
       <DetectorPromo />
+      <ComparisonTable />
       <Trust />
       <Pricing />
       <Faq />

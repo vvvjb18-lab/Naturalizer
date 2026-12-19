@@ -485,6 +485,31 @@ export function BillingClient() {
               </div>
             </Card>
 
+            <div className="rounded-2xl bg-foreground px-5 py-4 text-background sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <p className="text-sm font-medium">
+                    {zh
+                      ? "線上即時自動入點 · 免平台手續費（Apple Pay / 信用卡 / Alipay / WeChat Pay）"
+                      : "Instant Automated Top-Up · Zero Platform Fee (Apple Pay / Card / Alipay / WeChat Pay)"}
+                  </p>
+                </div>
+                <span className="rounded-full bg-background/15 px-2.5 py-0.5 text-[11px] font-medium">
+                  {zh
+                    ? "180 日跨學期有效 · 出錯自動退點"
+                    : "Valid 180 days · Auto-refund on error"}
+                </span>
+              </div>
+              {!user.hasPurchased ? (
+                <p className="mt-1.5 text-xs text-background/75">
+                  {zh
+                    ? "首充禮遇已自動啟用：首次購買「學期通關包 HK$29」自動額外加贈 +5 點（共 60 點），無需輸入優惠碼。"
+                    : "First top-up bonus active: your first Semester Pass (HK$29) automatically grants +5 bonus credits (60 total) with no code needed."}
+                </p>
+              ) : null}
+            </div>
+
             <div className="grid gap-5 md:grid-cols-3">
               {packs.map((pack) => (
                 <Card

@@ -21,6 +21,7 @@ import {
   type DragEvent,
 } from "react";
 
+import { EngineStatusBar } from "@/components/engine-status-bar";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -234,6 +235,16 @@ export function DetectorClient() {
           <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
             {copy.page.description}
           </p>
+          <EngineStatusBar mode="detector" />
+        </div>
+
+        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {locale === "zh"
+              ? "防浪費點數提示：請上傳英文論文本體（建議 ≥150 字），不要上傳 Turnitin 報告 PDF 封面；若系統異常未能完成分析，扣除的點數將自動全額退回。"
+              : "Tip to save credits: upload your English paper body (150+ words recommended), not a Turnitin PDF report cover. Any failed run is automatically refunded in full."}
+          </span>
         </div>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
