@@ -7,10 +7,8 @@ import {
   Clock3,
   HelpCircle,
   Loader2,
-  LockKeyhole,
   ShieldCheck,
   Sparkles,
-  UploadCloud,
   X,
 } from "lucide-react";
 import {
@@ -22,6 +20,11 @@ import {
 } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import {
+  DetectScanIcon,
+  PrivacyShieldIcon,
+  UploadDocumentArt,
+} from "@/components/brand-icons";
 import { DetectorResultPanel } from "@/components/detector/detector-result-panel";
 import { EngineStatusBar } from "@/components/engine-status-bar";
 import { useSite } from "@/components/providers";
@@ -487,13 +490,16 @@ export function DetectorClient() {
       )}
     >
       {isWorkspace ? (
-        <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+        <div className="surface-glass sticky top-14 z-30 border-b border-border/70 dark:border-white/[0.07] lg:top-0">
           <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15">
+                <DetectScanIcon className="h-[18px] w-[18px]" />
+              </span>
               <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
                 {locale === "zh" ? "AI 風險預檢" : "AI Pre-screen"}
               </h1>
-              <span className="hidden rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
+              <span className="hidden rounded-full border border-border/80 bg-card/80 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
                 {locale === "zh" ? "1 點 / 次 · 零入庫" : "1 cr / scan · Zero-repo"}
               </span>
             </div>
@@ -503,7 +509,7 @@ export function DetectorClient() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowGuide((prev) => !prev)}
-                className="h-8 gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                className="h-8 gap-1.5 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
               >
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{locale === "zh" ? "指標說明" : "Guide"}</span>
@@ -610,16 +616,16 @@ export function DetectorClient() {
             isWorkspace ? "mt-0" : "mt-8 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
           )}
         >
-          <Card className="overflow-hidden shadow-none">
-            <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
-              <div className="inline-flex rounded-lg bg-muted p-1">
+          <Card className="overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-4 dark:border-white/[0.06] sm:px-6">
+              <div className="inline-flex rounded-full bg-muted/90 p-1 ring-1 ring-inset ring-border/60 dark:bg-white/[0.05] dark:ring-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => setMode("file")}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     mode === "file"
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-card text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.1)] dark:bg-white/[0.12] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                   aria-pressed={mode === "file"}
@@ -630,9 +636,9 @@ export function DetectorClient() {
                   type="button"
                   onClick={() => setMode("text")}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     mode === "text"
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-card text-foreground shadow-[0_1px_3px_rgba(15,23,42,0.1)] dark:bg-white/[0.12] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                   aria-pressed={mode === "text"}
@@ -640,8 +646,8 @@ export function DetectorClient() {
                   {copy.form.textTab}
                 </button>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <LockKeyhole className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                <PrivacyShieldIcon className="h-3.5 w-3.5" />
                 {copy.page.privacyShort}
               </span>
             </div>
@@ -698,22 +704,30 @@ export function DetectorClient() {
                       );
                     }}
                     onDrop={onDrop}
-                    className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center transition-colors"
+                    className="bg-dot-subtle group relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border/90 bg-muted/25 px-6 py-10 text-center transition-all duration-200 hover:border-primary/45 hover:bg-primary/[0.025] dark:border-white/[0.12] dark:bg-white/[0.015]"
                   >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <UploadCloud className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <p className="mt-4 text-sm font-medium text-foreground">
+                    <UploadDocumentArt variant="detect" />
+                    <p className="mt-3 text-sm font-semibold tracking-tight text-foreground">
                       {copy.form.dropTitle}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {copy.form.dropSub}
                     </p>
+                    <div className="mt-3 flex items-center gap-1.5">
+                      {["PDF", "DOCX", "TXT"].map((fmt) => (
+                        <span
+                          key={fmt}
+                          className="rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
+                        >
+                          {fmt}
+                        </span>
+                      ))}
+                    </div>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="mt-4 rounded-full"
+                      className="mt-5 rounded-full"
                       onClick={() => inputRef.current?.click()}
                     >
                       {copy.form.fileTab}

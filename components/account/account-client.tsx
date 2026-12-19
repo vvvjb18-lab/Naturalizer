@@ -22,6 +22,7 @@ import {
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import { AccountHistoryIcon, PrivacyShieldIcon } from "@/components/brand-icons";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -146,12 +147,18 @@ export function AccountClient() {
 
   return (
     <section className="min-h-full bg-background">
-      <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+      <div className="surface-glass sticky top-14 z-30 border-b border-border/70 dark:border-white/[0.07] lg:top-0">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
-          <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
-            {zh ? "個人中心與紀錄" : "Account & History"}
-          </h1>
-          <span className="hidden text-xs text-muted-foreground sm:inline">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15">
+              <AccountHistoryIcon className="h-[18px] w-[18px]" />
+            </span>
+            <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
+              {zh ? "個人中心與紀錄" : "Account & History"}
+            </h1>
+          </div>
+          <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 sm:inline-flex">
+            <PrivacyShieldIcon className="h-3.5 w-3.5" />
             {zh ? "0 入庫私隱保護中" : "Zero-repo privacy active"}
           </span>
         </div>

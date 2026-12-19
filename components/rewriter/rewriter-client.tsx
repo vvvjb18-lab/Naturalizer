@@ -13,7 +13,6 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
-  UploadCloud,
   X,
 } from "lucide-react";
 import {
@@ -25,6 +24,11 @@ import {
 } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import {
+  PrivacyShieldIcon,
+  RewriteSparkIcon,
+  UploadDocumentArt,
+} from "@/components/brand-icons";
 import { EngineStatusBar } from "@/components/engine-status-bar";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
@@ -403,9 +407,12 @@ export function RewriterClient() {
       )}
     >
       {isWorkspace ? (
-        <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+        <div className="surface-glass sticky top-14 z-30 border-b border-border/70 dark:border-white/[0.07] lg:top-0">
           <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15">
+                <RewriteSparkIcon className="h-[18px] w-[18px]" />
+              </span>
               <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
                 {locale === "zh" ? "自動降 AI 改寫" : "Auto Rewriter"}
               </h1>
@@ -420,7 +427,7 @@ export function RewriterClient() {
               variant="ghost"
               size="sm"
               onClick={() => setShowGuide((prev) => !prev)}
-              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              className="h-8 gap-1.5 rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
             >
               <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{locale === "zh" ? "流程與規則" : "How it works"}</span>
@@ -519,12 +526,13 @@ export function RewriterClient() {
             isWorkspace ? "mt-0" : "mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
           )}
         >
-          <Card className="overflow-hidden shadow-none">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-6">
-              <h2 className="text-sm font-medium text-foreground">
+          <Card className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-5 py-4 dark:border-white/[0.06] sm:px-6">
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">
                 {copy.form.title}
               </h2>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                <PrivacyShieldIcon className="h-3.5 w-3.5" />
                 {copy.form.testNote}
               </span>
             </div>
@@ -579,12 +587,10 @@ export function RewriterClient() {
                   );
                 }}
                 onDrop={onDrop}
-                className="flex min-h-[210px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center transition-colors"
+                className="bg-dot-subtle group relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border/90 bg-muted/25 px-6 py-10 text-center transition-all duration-200 hover:border-primary/45 hover:bg-primary/[0.025] dark:border-white/[0.12] dark:bg-white/[0.015]"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <UploadCloud className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <p className="mt-4 text-sm font-medium text-foreground">
+                <UploadDocumentArt variant="rewrite" />
+                <p className="mt-3 text-sm font-semibold tracking-tight text-foreground">
                   {copy.form.dropTitle}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -592,12 +598,22 @@ export function RewriterClient() {
                     words: REWRITE_PRICING.testMaxWords.toLocaleString(),
                   })}
                 </p>
+                <div className="mt-3 flex items-center gap-1.5">
+                  {["DOCX", "TXT"].map((fmt) => (
+                    <span
+                      key={fmt}
+                      className="rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
+                    >
+                      {fmt}
+                    </span>
+                  ))}
+                </div>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   disabled={busy}
-                  className="mt-4 rounded-full"
+                  className="mt-5 rounded-full"
                   onClick={() => inputRef.current?.click()}
                 >
                   {copy.form.title}

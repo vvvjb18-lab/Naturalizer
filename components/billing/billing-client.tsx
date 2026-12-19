@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import { WalletBillingIcon } from "@/components/brand-icons";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -269,13 +270,16 @@ export function BillingClient() {
       )}
     >
       {isWorkspace ? (
-        <div className="sticky top-14 z-30 border-b border-border/70 bg-background/90 backdrop-blur lg:top-0">
+        <div className="surface-glass sticky top-14 z-30 border-b border-border/70 dark:border-white/[0.07] lg:top-0">
           <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15">
+                <WalletBillingIcon className="h-[18px] w-[18px]" />
+              </span>
               <h1 className="truncate text-base font-semibold tracking-tight text-foreground">
                 {zh ? "點數儲值與邀請優惠" : "Credits & Referrals"}
               </h1>
-              <span className="hidden rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
+              <span className="hidden rounded-full border border-border/80 bg-card/80 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
                 {zh
                   ? "一次買斷不續費 · 1 點預檢 / 5 點改寫"
                   : "One-time top-up · 1 cr detect / 5 cr rewrite"}

@@ -3,71 +3,78 @@
 @tailwind utilities;
 
 /*
- * Shadcn/UI design tokens (HSL channel values).
- * A narrow palette: light surfaces, near-black text, one calm blue accent,
- * and a quiet border. Dark mode swaps the same semantic tokens.
+ * Apple HIG × Google Gemini / Material 3 Expressive design tokens.
+ * - Light mode: Warm Porcelain canvas (#F5F7FA) + pure-white elevated cards
+ * - Dark mode:  Deep Obsidian-Ink canvas (#090B10) + translucent glass cards
+ * - Accent:     Apple-Blue / Gemini Cobalt with Indigo & Cyan duotone spectrum
  */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 221 39% 11%; /* #111827 */
+    --background: 220 23% 97%; /* #F5F7FA */
+    --foreground: 224 36% 11%; /* #121826 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 221 39% 11%;
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 224 36% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
+    --popover-foreground: 224 36% 11%;
 
-    --primary: 221 83% 53%; /* #2563EB */
+    --primary: 217 91% 52%; /* #1668F3 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 221 39% 11%;
+    --brand-indigo: 243 75% 59%; /* #4F46E5 */
+    --brand-cyan: 196 90% 48%; /* #0CAADC */
 
-    --muted: 210 20% 98%; /* #F9FAFB */
-    --muted-foreground: 220 9% 46%; /* #6B7280 */
+    --secondary: 220 20% 94%;
+    --secondary-foreground: 224 36% 11%;
 
-    --accent: 210 20% 96%;
-    --accent-foreground: 221 39% 11%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 220 12% 44%;
 
-    --destructive: 0 72% 51%;
+    --accent: 217 91% 96%;
+    --accent-foreground: 217 91% 45%;
+
+    --destructive: 0 76% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%; /* #E5E7EB */
-    --input: 220 13% 91%;
-    --ring: 221 83% 53%;
+    --border: 220 18% 89%;
+    --input: 220 18% 87%;
+    --ring: 217 91% 52%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
   }
 
   .dark {
-    --background: 222 47% 7%; /* deep navy-slate */
-    --foreground: 210 40% 98%;
+    --background: 224 32% 5%; /* #090B10 */
+    --foreground: 216 33% 97%; /* #F4F7FB */
 
-    --card: 222 40% 10%;
-    --card-foreground: 210 40% 98%;
+    --card: 223 30% 9%; /* #10141E */
+    --card-foreground: 216 33% 97%;
 
-    --popover: 222 40% 10%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 223 30% 10%;
+    --popover-foreground: 216 33% 97%;
 
-    --primary: 217 91% 60%; /* #3B82F6 */
+    --primary: 215 96% 62%; /* #418BF9 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 32% 17%;
-    --secondary-foreground: 210 40% 98%;
+    --brand-indigo: 245 86% 69%;
+    --brand-cyan: 194 92% 58%;
 
-    --muted: 217 33% 13%;
-    --muted-foreground: 215 20% 68%;
+    --secondary: 223 24% 14%;
+    --secondary-foreground: 216 33% 97%;
 
-    --accent: 217 32% 17%;
-    --accent-foreground: 210 40% 98%;
+    --muted: 223 24% 13%;
+    --muted-foreground: 218 16% 65%;
 
-    --destructive: 0 63% 50%;
+    --accent: 217 48% 17%;
+    --accent-foreground: 215 96% 74%;
+
+    --destructive: 0 68% 56%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 217 91% 65%;
+    --border: 222 22% 17%;
+    --input: 222 22% 19%;
+    --ring: 215 96% 62%;
   }
 
   * {
@@ -76,9 +83,9 @@
 
   html {
     scroll-behavior: smooth;
-    /* Offset anchor targets for the sticky header. */
     scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     color-scheme: light;
   }
@@ -109,5 +116,49 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@layer utilities {
+  /* macOS vibrancy frosted glass for headers, sidebars, and bottom bars */
+  .surface-glass {
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  .dark .surface-glass {
+    background-color: rgba(12, 16, 24, 0.76);
+  }
+
+  /* Restrained Apple Intelligence / Google Gemini top ambient aurora */
+  .ambient-aurora {
+    background:
+      radial-gradient(60% 55% at 50% 0%, hsl(217 91% 52% / 0.09) 0%, transparent 72%),
+      radial-gradient(36% 42% at 82% 8%, hsl(243 75% 59% / 0.07) 0%, transparent 74%),
+      radial-gradient(36% 42% at 18% 8%, hsl(196 90% 48% / 0.06) 0%, transparent 74%);
+  }
+
+  .dark .ambient-aurora {
+    background:
+      radial-gradient(60% 55% at 50% 0%, hsl(215 96% 62% / 0.15) 0%, transparent 72%),
+      radial-gradient(38% 42% at 82% 8%, hsl(245 86% 69% / 0.11) 0%, transparent 74%),
+      radial-gradient(38% 42% at 18% 8%, hsl(194 92% 58% / 0.09) 0%, transparent 74%);
+  }
+
+  /* Precision dot matrix canvas for upload dropzones */
+  .bg-dot-subtle {
+    background-image: radial-gradient(
+      hsl(var(--foreground) / 0.085) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
+  }
+
+  .dark .bg-dot-subtle {
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.08) 1px,
+      transparent 1px
+    );
   }
 }
