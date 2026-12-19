@@ -14,20 +14,20 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        // System UI stack: no webfont request, fast first paint.
         sans: [
-          "Inter",
-          "ui-sans-serif",
-          "system-ui",
+          "var(--font-inter)",
+          "var(--font-noto-tc)",
           "-apple-system",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
-          "Noto Sans TC",
+          "BlinkMacSystemFont",
           "PingFang TC",
-          "Microsoft JhengHei",
           "sans-serif",
+        ],
+        mono: [
+          "var(--font-mono)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace",
         ],
       },
       colors: {

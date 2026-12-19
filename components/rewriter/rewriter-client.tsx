@@ -133,6 +133,7 @@ export function RewriterClient() {
   const [refundedCredits, setRefundedCredits] = useState(0);
   const [savedFileName, setSavedFileName] = useState<string | null>(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -229,8 +230,8 @@ export function RewriterClient() {
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
-    event.currentTarget.classList.remove("border-primary", "bg-primary/5");
-    chooseFile(event.dataTransfer.files?.[0]);
+    setIsDragging(false);
+    if (!busy) chooseFile(event.dataTransfer.files?.[0]);
   }
 
   function resetAll() {
@@ -440,12 +441,23 @@ export function RewriterClient() {
         className={cn(
           "mx-auto w-full",
           isWorkspace
-            ? "max-w-5xl px-4 py-6 sm:px-8"
+            ? "max-w-3xl px-4 py-8 sm:px-6 sm:py-10"
             : "max-w-6xl px-6 py-16 md:py-24"
         )}
       >
         {isWorkspace ? (
-          showGuide ? (
+          <>
+            <div className="mb-6">
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[26px]">
+                {locale === "zh" ? "開始自動降 AI 改寫" : "New automated rewrite"}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {locale === "zh"
+                  ? "上傳英文草稿（DOCX / TXT），原樣保留數字、APA 引用與 Word 排版；未達 <20% 自動退點。"
+                  : "Upload an English draft (DOCX / TXT). Numbers, citations, and Word layout stay intact with unmet-target auto-refund."}
+              </p>
+            </div>
+            {showGuide ? (
             <div className="mb-5 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
               <div>
                 <p className="text-xs font-semibold text-foreground">
@@ -489,7 +501,8 @@ export function RewriterClient() {
                 <EngineStatusBar mode="rewriter" />
               </div>
             </div>
-          ) : null
+            ) : null}
+          </>
         ) : (
           <>
             <div className="mx-auto max-w-3xl text-center">
@@ -538,131 +551,114 @@ export function RewriterClient() {
             </div>
 
             <div className="p-5 sm:p-6">
-              {billingEnforced ? (
+              {billingEnforced && !user ? (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-xs">
-                  {user ? (
-                    <>
-                      <span className="text-muted-foreground">
-                        {locale === "zh"
-                          ? `目前餘額 ${user.credits} 點 · 全自動改寫一口價 5 點（未達 <20% 自動退點）`
-                          : `Balance: ${user.credits} credits · Flat 5 credits per rewrite (auto-refund protected)`}
-                      </span>
-                      <Link
-                        href="/billing"
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {locale === "zh" ? "前往儲值" : "Top up"}
-                      </Link>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-muted-foreground">
-                        {locale === "zh"
-                          ? "尚未登入 · 登入後即可使用自動改寫並享有未達標退點保障"
-                          : "Sign in to run automated rewrites with unmet-target refund protection"}
-                      </span>
-                      <Link
-                        href="/billing"
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {locale === "zh" ? "立即登入 →" : "Sign in →"}
-                      </Link>
-                    </>
-                  )}
+                  <span className="text-muted-foreground">
+                    {locale === "zh"
+                      ? "尚未登入 · 登入後即可使用自動改寫並享有未達標退點保障"
+                      : "Sign in to run automated rewrites with unmet-target refund protection"}
+                  </span>
+                  <Link
+                    href="/billing"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {locale === "zh" ? "立即登入 →" : "Sign in →"}
+                  </Link>
                 </div>
               ) : null}
 
-              <div
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  event.currentTarget.classList.add(
-                    "border-primary",
-                    "bg-primary/5"
-                  );
-                }}
-                onDragLeave={(event) => {
-                  event.currentTarget.classList.remove(
-                    "border-primary",
-                    "bg-primary/5"
-                  );
-                }}
-                onDrop={onDrop}
-                className="bg-dot-subtle group relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border/90 bg-muted/25 px-6 py-10 text-center transition-all duration-200 hover:border-primary/45 hover:bg-primary/[0.025] dark:border-white/[0.12] dark:bg-white/[0.015]"
-              >
-                <UploadDocumentArt variant="rewrite" />
-                <p className="mt-3 text-sm font-semibold tracking-tight text-foreground">
-                  {copy.form.dropTitle}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {fill(copy.form.dropSub, {
-                    words: REWRITE_PRICING.testMaxWords.toLocaleString(),
-                  })}
-                </p>
-                <div className="mt-3 flex items-center gap-1.5">
-                  {["DOCX", "TXT"].map((fmt) => (
-                    <span
-                      key={fmt}
-                      className="rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
-                    >
-                      {fmt}
-                    </span>
-                  ))}
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  className="mt-5 rounded-full"
-                  onClick={() => inputRef.current?.click()}
-                >
-                  {copy.form.title}
-                </Button>
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept={REWRITER_ACCEPT}
-                  onChange={onFileChange}
-                  disabled={busy}
-                  className="sr-only"
-                />
-              </div>
+              <input
+                ref={inputRef}
+                type="file"
+                accept={REWRITER_ACCEPT}
+                onChange={onFileChange}
+                disabled={busy}
+                className="sr-only"
+              />
 
-              {file ? (
-                <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-[10px] font-semibold text-background">
+              {!file ? (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => !busy && inputRef.current?.click()}
+                  onKeyDown={(e) => {
+                    if (!busy && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      inputRef.current?.click();
+                    }
+                  }}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    if (!busy) setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={onDrop}
+                  className={cn(
+                    "group relative flex min-h-[232px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isDragging
+                      ? "scale-[1.005] border-primary bg-primary/[0.05]"
+                      : "border-border/90 bg-background/60 hover:border-primary/45 hover:bg-muted/35 dark:border-white/[0.12] dark:bg-white/[0.015] dark:hover:bg-white/[0.03]"
+                  )}
+                >
+                  <UploadDocumentArt variant="rewrite" />
+                  <p className="mt-3 text-sm font-semibold tracking-tight text-foreground">
+                    {isDragging
+                      ? locale === "zh"
+                        ? "放開即可上傳檔案"
+                        : "Drop to upload"
+                      : copy.form.dropTitle}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {locale === "zh"
+                      ? `點擊任意處選擇或拖曳檔案 · 支援 DOCX / TXT（50–${REWRITE_PRICING.testMaxWords.toLocaleString()} 字）`
+                      : `Click anywhere or drag & drop · DOCX / TXT (50–${REWRITE_PRICING.testMaxWords.toLocaleString()} words)`}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-4 rounded-2xl border border-border/90 bg-background/70 p-4 transition-colors dark:border-white/[0.09] dark:bg-white/[0.02]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-semibold text-primary ring-1 ring-primary/15">
                     {extensionOf(file.name).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {file.name}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatBytes(file.size)}
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {formatBytes(file.size)} ·{" "}
+                      {locale === "zh"
+                        ? "標題、表格與參考文獻將自動跳過"
+                        : "Headings, tables & references skipped automatically"}
                     </p>
                   </div>
                   {!busy ? (
-                    <button
-                      type="button"
-                      aria-label={copy.form.remove}
-                      title={copy.form.remove}
-                      onClick={() => {
-                        setFile(null);
-                        if (inputRef.current) inputRef.current.value = "";
-                      }}
-                      className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => inputRef.current?.click()}
+                        className="h-8 rounded-full px-3 text-xs"
+                      >
+                        {locale === "zh" ? "更換" : "Replace"}
+                      </Button>
+                      <button
+                        type="button"
+                        aria-label={copy.form.remove}
+                        title={copy.form.remove}
+                        onClick={() => {
+                          setFile(null);
+                          if (inputRef.current) inputRef.current.value = "";
+                        }}
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
                   ) : null}
                 </div>
-              ) : null}
+              )}
 
-              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                {copy.form.fileHint}
-              </p>
-
-              <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-background/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
+              <label className="mt-4 flex cursor-pointer items-start gap-2.5 px-1 text-xs leading-relaxed text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={consent}
@@ -671,7 +667,7 @@ export function RewriterClient() {
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
                 />
                 <span>
-                  <span className="text-foreground">{copy.form.consent}</span>{" "}
+                  <span className="text-foreground/90">{copy.form.consent}</span>{" "}
                   <span>
                     {copy.form.consentLinks}{" "}
                     <Link
@@ -724,7 +720,9 @@ export function RewriterClient() {
                     ? copy.form.submitting
                     : busy
                       ? copy.progress.title
-                      : copy.form.submit}
+                      : user && billingEnforced
+                        ? `${copy.form.submit} · ${locale === "zh" ? "5 點" : "5 cr"}`
+                        : copy.form.submit}
                 </Button>
                 {busy ? (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

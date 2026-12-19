@@ -1,7 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono, Noto_Sans_TC } from "next/font/google";
 
 import "./globals.css";
 import { Providers } from "@/components/providers";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const notoSansTC = Noto_Sans_TC({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-tc",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Naturalizer｜精準降 AI 風險，原意與排版不動",
@@ -43,7 +65,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-Hant-HK" suppressHydrationWarning>
+    <html
+      lang="zh-Hant-HK"
+      suppressHydrationWarning
+      className={`${inter.variable} ${notoSansTC.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{

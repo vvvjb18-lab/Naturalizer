@@ -223,6 +223,7 @@ export function DetectorClient() {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<UiStatus>("idle");
   const [showGuide, setShowGuide] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<DetectorResult | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -332,7 +333,7 @@ export function DetectorClient() {
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
-    event.currentTarget.classList.remove("border-primary", "bg-primary/5");
+    setIsDragging(false);
     chooseFile(event.dataTransfer.files?.[0]);
   }
 
@@ -523,12 +524,23 @@ export function DetectorClient() {
         className={cn(
           "mx-auto w-full",
           isWorkspace
-            ? "max-w-5xl px-4 py-6 sm:px-8"
+            ? "max-w-3xl px-4 py-8 sm:px-6 sm:py-10"
             : "max-w-6xl px-6 py-16 md:py-24"
         )}
       >
         {isWorkspace ? (
-          showGuide ? (
+          <>
+            <div className="mb-6">
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[26px]">
+                {locale === "zh" ? "開始新的風險預檢" : "New AI risk pre-screen"}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {locale === "zh"
+                  ? "上傳英文論文（PDF / DOCX / TXT）或貼上段落，逐句標註 Turnitin 風險。異常自動退點。"
+                  : "Upload an English draft (PDF / DOCX / TXT) or paste text for sentence-level Turnitin risk highlights."}
+              </p>
+            </div>
+            {showGuide ? (
             <div className="mb-5 grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2">
               <div>
                 <p className="text-xs font-semibold text-foreground">
@@ -568,7 +580,8 @@ export function DetectorClient() {
                 <EngineStatusBar mode="detector" />
               </div>
             </div>
-          ) : null
+            ) : null}
+          </>
         ) : (
           <>
             <div className="mx-auto max-w-3xl text-center">
@@ -653,138 +666,133 @@ export function DetectorClient() {
             </div>
 
             <div className="p-5 sm:p-6">
-              {billingEnforced ? (
+              {billingEnforced && !user ? (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-xs">
-                  {user ? (
-                    <>
-                      <span className="text-muted-foreground">
-                        {locale === "zh"
-                          ? `目前餘額 ${user.credits} 點 · 本次預檢消耗 1 點${user.credits === 0 && user.freeTeaserRemaining > 0 ? `（可使用免費預告，剩 ${user.freeTeaserRemaining} 次）` : ""}`
-                          : `Balance: ${user.credits} credits · 1 credit per full check${user.credits === 0 && user.freeTeaserRemaining > 0 ? ` (${user.freeTeaserRemaining} free teasers left)` : ""}`}
-                      </span>
-                      <Link
-                        href="/billing"
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {locale === "zh" ? "前往儲值" : "Top up"}
-                      </Link>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-muted-foreground">
-                        {locale === "zh"
-                          ? "尚未登入 · Google 一鍵登入即送 1 點免費完整逐句高亮預檢"
-                          : "Not signed in · Sign in with Google for 1 free full highlighted check"}
-                      </span>
-                      <Link
-                        href="/billing"
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {locale === "zh" ? "立即登入 →" : "Sign in →"}
-                      </Link>
-                    </>
-                  )}
+                  <span className="text-muted-foreground">
+                    {locale === "zh"
+                      ? "尚未登入 · Google 一鍵登入即送 1 點免費完整逐句高亮預檢"
+                      : "Not signed in · Sign in with Google for 1 free full highlighted check"}
+                  </span>
+                  <Link
+                    href="/billing"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {locale === "zh" ? "立即登入 →" : "Sign in →"}
+                  </Link>
                 </div>
               ) : null}
 
               {mode === "file" ? (
                 <div>
-                  <div
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                      event.currentTarget.classList.add(
-                        "border-primary",
-                        "bg-primary/5"
-                      );
-                    }}
-                    onDragLeave={(event) => {
-                      event.currentTarget.classList.remove(
-                        "border-primary",
-                        "bg-primary/5"
-                      );
-                    }}
-                    onDrop={onDrop}
-                    className="bg-dot-subtle group relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border/90 bg-muted/25 px-6 py-10 text-center transition-all duration-200 hover:border-primary/45 hover:bg-primary/[0.025] dark:border-white/[0.12] dark:bg-white/[0.015]"
-                  >
-                    <UploadDocumentArt variant="detect" />
-                    <p className="mt-3 text-sm font-semibold tracking-tight text-foreground">
-                      {copy.form.dropTitle}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {copy.form.dropSub}
-                    </p>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      {["PDF", "DOCX", "TXT"].map((fmt) => (
-                        <span
-                          key={fmt}
-                          className="rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
-                        >
-                          {fmt}
-                        </span>
-                      ))}
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="mt-5 rounded-full"
+                  <input
+                    ref={inputRef}
+                    type="file"
+                    accept={DETECTOR_ACCEPT}
+                    onChange={onFileChange}
+                    className="sr-only"
+                  />
+                  {!file ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => inputRef.current?.click()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          inputRef.current?.click();
+                        }
+                      }}
+                      onDragOver={(event) => {
+                        event.preventDefault();
+                        setIsDragging(true);
+                      }}
+                      onDragLeave={() => setIsDragging(false)}
+                      onDrop={onDrop}
+                      className={cn(
+                        "group relative flex min-h-[232px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        isDragging
+                          ? "scale-[1.005] border-primary bg-primary/[0.05]"
+                          : "border-border/90 bg-background/60 hover:border-primary/45 hover:bg-muted/35 dark:border-white/[0.12] dark:bg-white/[0.015] dark:hover:bg-white/[0.03]"
+                      )}
                     >
-                      {copy.form.fileTab}
-                    </Button>
-                    <input
-                      ref={inputRef}
-                      type="file"
-                      accept={DETECTOR_ACCEPT}
-                      onChange={onFileChange}
-                      className="sr-only"
-                    />
-                  </div>
-
-                  {file ? (
-                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-[10px] font-semibold text-background">
+                      <UploadDocumentArt variant="detect" />
+                      <p className="mt-3 text-sm font-semibold tracking-tight text-foreground">
+                        {isDragging
+                          ? locale === "zh"
+                            ? "放開即可上傳檔案"
+                            : "Drop to upload"
+                          : copy.form.dropTitle}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {locale === "zh"
+                          ? "點擊任意處選擇檔案，或直接拖曳到此 · 支援 PDF / DOCX / TXT（≤15 MB）"
+                          : "Click anywhere or drag & drop · PDF, DOCX, TXT up to 15 MB"}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-4 rounded-2xl border border-border/90 bg-background/70 p-4 transition-colors dark:border-white/[0.09] dark:bg-white/[0.02]">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-semibold text-primary ring-1 ring-primary/15">
                         {extensionOf(file.name).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-foreground">
+                        <p className="truncate text-sm font-semibold text-foreground">
                           {file.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatBytes(file.size)}
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {formatBytes(file.size)} ·{" "}
+                          {locale === "zh" ? "已準備好進行預檢" : "Ready to scan"}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        aria-label={copy.form.remove}
-                        title={copy.form.remove}
-                        onClick={() => {
-                          setFile(null);
-                          if (inputRef.current) inputRef.current.value = "";
-                        }}
-                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() => inputRef.current?.click()}
+                          className="h-8 rounded-full px-3 text-xs"
+                        >
+                          {locale === "zh" ? "更換" : "Replace"}
+                        </Button>
+                        <button
+                          type="button"
+                          aria-label={copy.form.remove}
+                          title={copy.form.remove}
+                          disabled={busy}
+                          onClick={() => {
+                            setFile(null);
+                            if (inputRef.current) inputRef.current.value = "";
+                          }}
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                  ) : null}
-
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                    {copy.form.fileHint}
-                  </p>
+                  )}
                 </div>
               ) : (
                 <div>
                   <textarea
                     value={text}
                     onChange={(event) => setText(event.target.value)}
+                    onKeyDown={(event) => {
+                      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                        event.preventDefault();
+                        submit();
+                      }
+                    }}
                     placeholder={copy.form.textPlaceholder}
                     spellCheck={false}
-                    className="min-h-[240px] w-full resize-y rounded-xl border border-input bg-background px-4 py-3 text-sm leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/20"
+                    className="min-h-[240px] w-full resize-y rounded-xl border border-input bg-background px-4 py-3.5 text-sm leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/20"
                   />
-                  <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                  <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
                     <span>
-                      {text.length.toLocaleString()} {copy.form.chars}
+                      {text.trim()
+                        ? `${text.trim().split(/\s+/).length.toLocaleString()} ${locale === "zh" ? "字" : "words"}`
+                        : locale === "zh"
+                          ? "建議 ≥150 字"
+                          : "150+ words recommended"}
                     </span>
                     <div className="flex items-center gap-3">
                       {!text.trim() ? (
@@ -795,8 +803,11 @@ export function DetectorClient() {
                         >
                           {locale === "zh" ? "載入範例段落" : "Load sample"}
                         </button>
-                      ) : null}
-                      <span>300,000</span>
+                      ) : (
+                        <span className="hidden font-mono text-[11px] text-muted-foreground/80 sm:inline">
+                          ⌘ / Ctrl + ↵
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -815,49 +826,61 @@ export function DetectorClient() {
                 </div>
               ) : null}
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  onClick={submit}
-                  disabled={busy}
-                  className="rounded-full"
-                >
-                  {busy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  {busy ? copy.form.submitting : copy.form.submit}
-                </Button>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 text-xs",
-                    status === "error"
-                      ? "text-destructive"
-                      : status === "done"
-                        ? "text-primary"
-                        : "text-muted-foreground"
-                  )}
-                  aria-live="polite"
-                >
-                  <span
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      busy
-                        ? "animate-pulse bg-primary"
-                        : status === "done"
-                          ? "bg-primary"
-                          : status === "error"
-                            ? "bg-destructive"
-                            : "bg-muted-foreground/50"
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    onClick={submit}
+                    disabled={busy || (mode === "file" ? !file : !text.trim())}
+                    className="rounded-full px-5"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
                     )}
-                  />
-                  {statusText}
-                </span>
+                    <span>
+                      {busy
+                        ? copy.form.submitting
+                        : user && billingEnforced
+                          ? user.credits === 0 && user.freeTeaserRemaining > 0
+                            ? locale === "zh"
+                              ? `開始免費預檢（剩 ${user.freeTeaserRemaining} 次）`
+                              : `Run free scan (${user.freeTeaserRemaining} left)`
+                            : `${copy.form.submit} · ${locale === "zh" ? "1 點" : "1 cr"}`
+                          : copy.form.submit}
+                    </span>
+                  </Button>
+                  {status !== "idle" ? (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 text-xs",
+                        status === "error"
+                          ? "text-destructive"
+                          : status === "done"
+                            ? "text-primary"
+                            : "text-muted-foreground"
+                      )}
+                      aria-live="polite"
+                    >
+                      <span
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          busy
+                            ? "animate-pulse bg-primary"
+                            : status === "done"
+                              ? "bg-primary"
+                              : "bg-destructive"
+                        )}
+                      />
+                      {statusText}
+                    </span>
+                  ) : null}
+                </div>
                 {busy ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-muted-foreground">
                     <Clock3 className="h-3 w-3" aria-hidden="true" />
-                    {copy.form.elapsed} {elapsed}s
+                    {elapsed}s
                   </span>
                 ) : null}
               </div>

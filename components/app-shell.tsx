@@ -321,16 +321,12 @@ export function SiteShell({
         </div>
       </header>
 
-      {/* Main workspace canvas with restrained ambient aurora wash */}
+      {/* Main workspace canvas — clean solid Apple/Google surface */}
       <main
         id="main-content"
-        className="relative min-h-screen pb-20 lg:pl-60 lg:pb-10"
+        className="min-h-screen bg-background pb-20 lg:pl-60 lg:pb-12"
       >
-        <div
-          aria-hidden="true"
-          className="ambient-aurora pointer-events-none absolute inset-x-0 top-0 h-64"
-        />
-        <div className="relative">{children}</div>
+        {children}
       </main>
 
       {/* Mobile fixed frosted 4-tab bottom navigation bar (< lg) */}

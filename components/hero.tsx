@@ -16,12 +16,7 @@ export function Hero() {
   const { copy } = useSite();
 
   return (
-    <section className="relative overflow-hidden border-b border-border/60">
-      <div
-        aria-hidden="true"
-        className="ambient-aurora pointer-events-none absolute inset-x-0 top-0 h-[440px]"
-      />
-
+    <section className="relative overflow-hidden border-b border-border/60 bg-background">
       <div className="relative mx-auto w-full max-w-6xl px-6 pb-20 pt-16 text-center md:pb-28 md:pt-24">
         <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card/85 px-3.5 py-1.5 text-xs font-medium text-primary shadow-[0_1px_3px_rgba(15,23,42,0.06)] backdrop-blur dark:border-primary/30 dark:bg-white/[0.05]">
           <RewriteSparkIcon className="h-4 w-4" />
