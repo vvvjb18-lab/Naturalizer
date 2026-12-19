@@ -85,6 +85,15 @@ export function BillingClient() {
       );
     }
 
+    const oauthError = searchParams.get("oauth_error");
+    if (oauthError) {
+      setAuthError(
+        zh
+          ? "一鍵登入尚未在 Supabase 啟用該供應商，請先改用下方電郵登入，或在 Supabase 開通 Google / Microsoft OAuth。"
+          : "This OAuth provider is not enabled yet. Please use email sign-in below."
+      );
+    }
+
     loadMe();
   }, [loadMe, searchParams, zh]);
 
@@ -270,6 +279,62 @@ export function BillingClient() {
         ) : !user ? (
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 lg:grid-cols-[1fr_0.95fr]">
             <Card className="p-6 shadow-none sm:p-7">
+              <div className="space-y-2.5">
+                <a
+                  href={`/api/auth/oauth?provider=google${
+                    referralCode
+                      ? `&ref=${encodeURIComponent(referralCode)}`
+                      : ""
+                  }`}
+                  className="flex h-10 w-full items-center justify-center gap-2.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted/60"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09c.95-2.84 3.6-4.96 6.72-4.96z"
+                    />
+                  </svg>
+                  {zh ? "使用 Google 帳戶一鍵登入" : "Continue with Google"}
+                </a>
+
+                <a
+                  href={`/api/auth/oauth?provider=azure${
+                    referralCode
+                      ? `&ref=${encodeURIComponent(referralCode)}`
+                      : ""
+                  }`}
+                  className="flex h-10 w-full items-center justify-center gap-2.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted/60"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 21 21" aria-hidden="true">
+                    <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                    <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                    <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+                  </svg>
+                  {zh
+                    ? "使用 Microsoft 帳戶一鍵登入（支援 .edu.hk）"
+                    : "Continue with Microsoft (.edu.hk supported)"}
+                </a>
+              </div>
+
+              <div className="my-5 flex items-center gap-3 text-[11px] text-muted-foreground">
+                <div className="h-px flex-1 bg-border" />
+                <span>{zh ? "或使用電郵密碼" : "or with email & password"}</span>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+
               <div className="inline-flex rounded-lg bg-muted p-1">
                 <button
                   type="button"

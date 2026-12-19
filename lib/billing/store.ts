@@ -223,6 +223,52 @@ export async function authenticateUser(input: {
   return { id: String(data.id), email: String(data.email) };
 }
 
+/**
+ * Verifies a Supabase OAuth access token server-side and returns the
+ * authenticated email (never trusts client-supplied email strings).
+ */
+export async function verifySupabaseAccessToken(
+  accessToken: string
+): Promise<{ email: string } | null> {
+  const { data, error } = await db().auth.getUser(accessToken);
+  if (error || !data?.user?.email) return null;
+  return { email: data.user.email.trim().toLowerCase() };
+}
+
+/**
+ * Finds an existing user by OAuth-verified email, or creates a new wallet
+ * account with signup (+2) and .edu.hk (+5) bonuses automatically.
+ */
+export async function findOrCreateOAuthUser(input: {
+  email: string;
+  referralCode?: string;
+}): Promise<{ id: string; email: string; isNew: boolean }> {
+  const email = input.email.trim().toLowerCase();
+  const client = db();
+
+  const { data: existing } = await client
+    .from("user_accounts")
+    .select("id, email")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (existing?.id) {
+    return {
+      id: String(existing.id),
+      email: String(existing.email),
+      isNew: false,
+    };
+  }
+
+  const randomPassword = randomBytes(24).toString("hex");
+  const created = await registerUser({
+    email,
+    password: randomPassword,
+    referralCode: input.referralCode,
+  });
+  return { id: created.id, email: created.email, isNew: true };
+}
+
 export async function getUserProfile(
   userId: string
 ): Promise<UserProfile | null> {
