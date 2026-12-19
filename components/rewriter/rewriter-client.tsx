@@ -409,7 +409,7 @@ export function RewriterClient() {
     >
       {isWorkspace ? (
         <div className="surface-glass sticky top-14 z-30 border-b border-border/70 dark:border-white/[0.07] lg:top-0">
-          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
+          <div className="mx-auto flex h-14 w-full max-w-[1160px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15">
                 <RewriteSparkIcon className="h-[18px] w-[18px]" />
@@ -441,7 +441,7 @@ export function RewriterClient() {
         className={cn(
           "mx-auto w-full",
           isWorkspace
-            ? "max-w-3xl px-4 py-8 sm:px-6 sm:py-10"
+            ? "max-w-[1160px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
             : "max-w-6xl px-6 py-16 md:py-24"
         )}
       >
@@ -536,10 +536,12 @@ export function RewriterClient() {
 
         <div
           className={cn(
-            isWorkspace ? "mt-0" : "mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
+            isWorkspace
+              ? "grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]"
+              : "mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
           )}
         >
-          <Card className="overflow-hidden">
+          <Card className="min-w-0 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-5 py-4 dark:border-white/[0.06] sm:px-6">
               <h2 className="text-sm font-semibold tracking-tight text-foreground">
                 {copy.form.title}
@@ -708,7 +710,7 @@ export function RewriterClient() {
                   disabled={busy || !file || !consent}
                   className="rounded-full"
                 >
-                  {busy ? (
+                  {busy && !isWorkspace ? (
                     <Loader2
                       className="h-4 w-4 animate-spin"
                       aria-hidden="true"
@@ -724,7 +726,7 @@ export function RewriterClient() {
                         ? `${copy.form.submit} · ${locale === "zh" ? "5 點" : "5 cr"}`
                         : copy.form.submit}
                 </Button>
-                {busy ? (
+                {busy && !isWorkspace ? (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                     {copy.progress.elapsed} {elapsed} {copy.progress.seconds}
@@ -732,7 +734,7 @@ export function RewriterClient() {
                 ) : null}
               </div>
 
-              {busy ? (
+              {busy && !isWorkspace ? (
                 <div className="mt-6 rounded-xl border border-primary/15 bg-primary/[0.03] p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -815,7 +817,185 @@ export function RewriterClient() {
             </div>
           </Card>
 
-          {!isWorkspace ? (
+          {isWorkspace ? (
+            <aside className="space-y-4 lg:sticky lg:top-20">
+              {/* Card 1: Live 5-Stage Progress when running, or Pre-flight Summary when idle */}
+              {busy ? (
+                <Card className="border-primary/25 bg-primary/[0.03] p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin text-primary"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {status === "queued"
+                          ? position > 0
+                            ? `${copy.progress.queued} · ${fill(copy.progress.queuedBehind, { n: position })}`
+                            : copy.progress.queued
+                          : stage && stage in copy.progress.stages
+                            ? copy.progress.stages[stage as RewriterStage]
+                            : copy.progress.starting}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                      {elapsed}s
+                    </span>
+                  </div>
+
+                  {stage === "rewriting" &&
+                  stageInfo.step &&
+                  stageInfo.total ? (
+                    <span className="mt-2 inline-flex rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-primary">
+                      {fill(copy.progress.round, {
+                        step: stageInfo.step,
+                        total: stageInfo.total,
+                      })}
+                    </span>
+                  ) : null}
+
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    {copy.progress.eta}
+                  </p>
+
+                  <ol className="mt-4 space-y-2.5 border-t border-border/60 pt-4 dark:border-white/[0.06]">
+                    {REWRITER_STAGES.map((item, idx) => {
+                      const done = activeStageIdx > idx;
+                      const current =
+                        status === "running" && activeStageIdx === idx;
+                      return (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 text-xs"
+                        >
+                          <span
+                            className={cn(
+                              "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px]",
+                              done
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : current
+                                  ? "border-primary bg-primary/10 text-primary"
+                                  : "border-border bg-background text-muted-foreground"
+                            )}
+                          >
+                            {done ? (
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                            ) : current ? (
+                              <Loader2
+                                className="h-3 w-3 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              idx + 1
+                            )}
+                          </span>
+                          <span
+                            className={cn(
+                              done || current
+                                ? "font-medium text-foreground"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {copy.progress.stages[item]}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </Card>
+              ) : (
+                <Card className="p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      {locale === "zh" ? "改寫準備狀態" : "Rewrite Summary"}
+                    </h3>
+                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+                      {locale === "zh" ? "未達標退點" : "Auto-refund"}
+                    </span>
+                  </div>
+
+                  <ul className="mt-4 space-y-3 text-xs">
+                    <li className="flex items-start gap-2.5">
+                      <span
+                        className={cn(
+                          "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+                          file
+                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                            : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-foreground">
+                          {file
+                            ? file.name
+                            : locale === "zh"
+                              ? "等待上傳 DOCX / TXT"
+                              : "Waiting for DOCX / TXT"}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          {file
+                            ? `${formatBytes(file.size)} · ${locale === "zh" ? "準備就緒" : "Ready"}`
+                            : locale === "zh"
+                              ? `單次支援 50–${REWRITE_PRICING.testMaxWords.toLocaleString()} 字`
+                              : `50–${REWRITE_PRICING.testMaxWords.toLocaleString()} words per run`}
+                        </p>
+                      </div>
+                    </li>
+
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-foreground">
+                          {locale === "zh"
+                            ? "一口價 5 點 · 達標保障"
+                            : "Flat 5 credits · Target guarantee"}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          {locale === "zh"
+                            ? "改完未達 <20% 安全線自動退回 3–5 點"
+                            : "3–5 credits auto-refunded if <20% is not met"}
+                        </p>
+                      </div>
+                    </li>
+                  </ul>
+                </Card>
+              )}
+
+              {/* Card 2: Active Academic Guardrails + Engine Status */}
+              <Card className="p-5">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  {copy.flow.guardsTitle}
+                </h3>
+                <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-muted-foreground">
+                  {copy.flow.guards.map((guard) => (
+                    <li key={guard} className="flex items-start gap-2">
+                      <Check
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span>{guard}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 space-y-3 border-t border-border/70 pt-3.5 dark:border-white/[0.06]">
+                  <EngineStatusBar mode="rewriter" />
+                  <Link
+                    href="/detector"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  >
+                    {locale === "zh"
+                      ? "還沒預檢？先用 1 點 AI 風險預檢"
+                      : "Haven't scanned yet? Run 1-cr Pre-screen"}
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </div>
+              </Card>
+            </aside>
+          ) : (
             <div className="flex flex-col gap-4">
               <Card className="p-5 shadow-none sm:p-6">
                 <h2 className="text-sm font-medium text-foreground">
@@ -865,7 +1045,7 @@ export function RewriterClient() {
                 </div>
               </Card>
             </div>
-          ) : null}
+          )}
         </div>
 
         {result && outcome ? (

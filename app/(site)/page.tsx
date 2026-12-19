@@ -25,7 +25,7 @@ export default function HomePage({
   searchParams?: { home?: string };
 }) {
   if (searchParams?.home !== "1" && getCurrentUser()) {
-    redirect("/detector");
+    redirect("/dashboard");
   }
 
   return (

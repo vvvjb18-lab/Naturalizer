@@ -17,6 +17,7 @@ import {
   DetectScanIcon,
   NaturalizerLogoMark,
   RewriteSparkIcon,
+  StudioHomeIcon,
   WalletBillingIcon,
 } from "@/components/brand-icons";
 import { useSite } from "@/components/providers";
@@ -25,7 +26,13 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
 
-const APP_ROUTE_PREFIXES = ["/detector", "/rewriter", "/billing", "/account"];
+const APP_ROUTE_PREFIXES = [
+  "/dashboard",
+  "/detector",
+  "/rewriter",
+  "/billing",
+  "/account",
+];
 
 function isAppRoute(pathname: string) {
   return APP_ROUTE_PREFIXES.some(
@@ -78,6 +85,13 @@ export function SiteShell({
 
   const workspaceNav = [
     {
+      href: "/dashboard",
+      label: zh ? "工作台總覽" : "Studio Home",
+      shortLabel: zh ? "總覽" : "Home",
+      cost: "",
+      icon: StudioHomeIcon,
+    },
+    {
       href: "/detector",
       label: zh ? "AI 風險預檢" : "AI Pre-screen",
       shortLabel: zh ? "預檢" : "Detect",
@@ -97,7 +111,7 @@ export function SiteShell({
     {
       href: "/account",
       label: zh ? "個人中心與紀錄" : "Account & History",
-      shortLabel: zh ? "紀錄" : "Account",
+      shortLabel: zh ? "帳戶" : "Account",
       icon: AccountHistoryIcon,
     },
     {
@@ -108,7 +122,13 @@ export function SiteShell({
     },
   ];
 
-  const mobileTabs = [...workspaceNav, ...accountNav];
+  // Keep 4 crisp mobile bottom tabs (credits pill in top header opens /billing)
+  const mobileTabs = [
+    workspaceNav[0],
+    workspaceNav[1],
+    workspaceNav[2],
+    accountNav[0],
+  ];
 
   async function handleLogout() {
     await logout();
@@ -126,7 +146,7 @@ export function SiteShell({
         {/* Brand header */}
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 px-4 dark:border-white/[0.06]">
           <Link
-            href="/detector"
+            href="/dashboard"
             className="flex items-center gap-2.5 text-[15.5px] font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-90"
           >
             <NaturalizerLogoMark className="h-7 w-7 shadow-[0_2px_8px_rgba(22,104,243,0.3)]" />
@@ -162,16 +182,18 @@ export function SiteShell({
                       <Icon className="h-[18px] w-[18px]" />
                       <span>{item.label}</span>
                     </span>
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums",
-                        active
-                          ? "bg-primary/10 font-medium text-primary"
-                          : "bg-muted/80 text-muted-foreground"
-                      )}
-                    >
-                      {item.cost}
-                    </span>
+                    {item.cost ? (
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums",
+                          active
+                            ? "bg-primary/10 font-medium text-primary"
+                            : "bg-muted/80 text-muted-foreground"
+                        )}
+                      >
+                        {item.cost}
+                      </span>
+                    ) : null}
                   </Link>
                 );
               })}
@@ -299,7 +321,7 @@ export function SiteShell({
       {/* Mobile compact frosted top bar (< lg) */}
       <header className="surface-glass sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border/70 px-4 dark:border-white/[0.07] lg:hidden">
         <Link
-          href="/detector"
+          href="/dashboard"
           className="flex items-center gap-2 text-[15.5px] font-semibold tracking-[-0.02em] text-foreground"
         >
           <NaturalizerLogoMark className="h-6 w-6" />

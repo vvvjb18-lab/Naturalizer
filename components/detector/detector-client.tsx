@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   Clock3,
   HelpCircle,
   Loader2,
@@ -492,7 +493,7 @@ export function DetectorClient() {
     >
       {isWorkspace ? (
         <div className="surface-glass sticky top-14 z-30 border-b border-border/70 dark:border-white/[0.07] lg:top-0">
-          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-8">
+          <div className="mx-auto flex h-14 w-full max-w-[1160px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 ring-1 ring-primary/15">
                 <DetectScanIcon className="h-[18px] w-[18px]" />
@@ -524,7 +525,7 @@ export function DetectorClient() {
         className={cn(
           "mx-auto w-full",
           isWorkspace
-            ? "max-w-3xl px-4 py-8 sm:px-6 sm:py-10"
+            ? "max-w-[1160px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
             : "max-w-6xl px-6 py-16 md:py-24"
         )}
       >
@@ -626,10 +627,12 @@ export function DetectorClient() {
 
         <div
           className={cn(
-            isWorkspace ? "mt-0" : "mt-8 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
+            isWorkspace
+              ? "grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]"
+              : "mt-8 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]"
           )}
         >
-          <Card className="overflow-hidden">
+          <Card className="min-w-0 overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-4 dark:border-white/[0.06] sm:px-6">
               <div className="inline-flex rounded-full bg-muted/90 p-1 ring-1 ring-inset ring-border/60 dark:bg-white/[0.05] dark:ring-white/[0.06]">
                 <button
@@ -887,7 +890,153 @@ export function DetectorClient() {
             </div>
           </Card>
 
-          {!isWorkspace ? (
+          {isWorkspace ? (
+            <aside className="space-y-4 lg:sticky lg:top-20">
+              {/* Card 1: Live Pre-flight Inspector */}
+              <Card className="p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    {locale === "zh" ? "即時預檢狀態" : "Pre-flight Check"}
+                  </h3>
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                    ~15s
+                  </span>
+                </div>
+
+                <ul className="mt-4 space-y-3 text-xs">
+                  <li className="flex items-start gap-2.5">
+                    <span
+                      className={cn(
+                        "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+                        (mode === "file" && file) ||
+                          (mode === "text" &&
+                            text.trim().split(/\s+/).filter(Boolean).length >= 150)
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-muted text-muted-foreground"
+                      )}
+                    >
+                      <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-foreground">
+                        {mode === "file"
+                          ? file
+                            ? file.name
+                            : locale === "zh"
+                              ? "等待選擇英文論文"
+                              : "Waiting for file"
+                          : text.trim()
+                            ? `${text.trim().split(/\s+/).filter(Boolean).length.toLocaleString()} ${locale === "zh" ? "字" : "words"}`
+                            : locale === "zh"
+                              ? "等待貼上英文段落"
+                              : "Waiting for text"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {mode === "file"
+                          ? file
+                            ? `${formatBytes(file.size)} · ${locale === "zh" ? "格式相容" : "Format ready"}`
+                            : locale === "zh"
+                              ? "支援 PDF / DOCX / TXT（≤15 MB）"
+                              : "PDF / DOCX / TXT up to 15 MB"
+                          : text.trim().split(/\s+/).filter(Boolean).length >= 150
+                            ? locale === "zh"
+                              ? "已達建議長度（≥150 字），判斷最準確"
+                              : "Meets 150+ word accuracy threshold"
+                            : locale === "zh"
+                              ? "建議 ≥150 字以獲得穩定預測"
+                              : "150+ words recommended for accuracy"}
+                      </p>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-foreground">
+                        {user && user.credits === 0 && user.freeTeaserRemaining > 0
+                          ? locale === "zh"
+                            ? `免費預檢體驗（剩 ${user.freeTeaserRemaining} 次）`
+                            : `Free scan (${user.freeTeaserRemaining} left)`
+                          : locale === "zh"
+                            ? "本次預檢消耗 1 點"
+                            : "1 credit per full scan"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {locale === "zh"
+                          ? "系統異常未完成自動全額退點"
+                          : "Auto-refunded if an error occurs"}
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+
+                {result ? (
+                  <div className="mt-4 border-t border-border/70 pt-4 dark:border-white/[0.06]">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="w-full rounded-full"
+                    >
+                      <Link href="/rewriter">
+                        {locale === "zh"
+                          ? "需要降重？前往自動改寫"
+                          : "Need rewriting? Open Rewriter"}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </div>
+                ) : null}
+              </Card>
+
+              {/* Card 2: Compact Turnitin Risk Legend + Engine Status */}
+              <Card className="p-5">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  {locale === "zh" ? "Turnitin 風險色標" : "Turnitin Risk Bands"}
+                </h3>
+                <div className="mt-3.5 space-y-2.5">
+                  {[
+                    [
+                      "0%",
+                      "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+                      locale === "zh" ? "極低風險，安全過關" : "Minimal AI signal",
+                    ],
+                    [
+                      "<20%",
+                      "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+                      locale === "zh"
+                        ? "Turnitin 顯示 * 低風險區"
+                        : "Turnitin * low-risk band",
+                    ],
+                    [
+                      "20–99%",
+                      "bg-rose-500/12 text-rose-700 dark:text-rose-300",
+                      locale === "zh"
+                        ? "偏高，建議針對高風險句改寫"
+                        : "Elevated — rewrite flagged lines",
+                    ],
+                  ].map(([band, tone, desc]) => (
+                    <div key={band} className="flex items-center gap-2.5 text-xs">
+                      <span
+                        className={cn(
+                          "w-14 shrink-0 rounded-full px-2 py-0.5 text-center font-mono text-[10px] font-semibold tabular-nums",
+                          tone
+                        )}
+                      >
+                        {band}
+                      </span>
+                      <span className="text-muted-foreground">{desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 border-t border-border/70 pt-3.5 dark:border-white/[0.06]">
+                  <EngineStatusBar mode="detector" />
+                </div>
+              </Card>
+            </aside>
+          ) : (
             <div className="flex flex-col gap-4">
               <Card className="p-5 shadow-none sm:p-6">
                 <h2 className="text-sm font-medium text-foreground">
@@ -938,7 +1087,7 @@ export function DetectorClient() {
                 </div>
               </Card>
             </div>
-          ) : null}
+          )}
         </div>
 
         {result ? (

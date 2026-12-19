@@ -81,6 +81,79 @@ export function NaturalizerLogoMark({ className }: IconProps) {
 }
 
 /**
+ * Duotone Studio Home (Bento Grid) icon for sidebar navigation.
+ */
+export function StudioHomeIcon({ className }: IconProps) {
+  const id = useId();
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-5 w-5 shrink-0", className)}
+    >
+      <defs>
+        <linearGradient
+          id={`${id}-h`}
+          x1="3"
+          y1="3"
+          x2="21"
+          y2="21"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#1668F3" />
+          <stop offset="100%" stopColor="#6366F1" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="3.5"
+        y="3.5"
+        width="7.5"
+        height="8.5"
+        rx="2.2"
+        fill={`url(#${id}-h)`}
+        fillOpacity="0.18"
+        stroke={`url(#${id}-h)`}
+        strokeWidth="1.45"
+      />
+      <rect
+        x="13"
+        y="3.5"
+        width="7.5"
+        height="5.5"
+        rx="2.2"
+        fill={`url(#${id}-h)`}
+        fillOpacity="0.1"
+        stroke={`url(#${id}-h)`}
+        strokeWidth="1.45"
+      />
+      <rect
+        x="13"
+        y="11"
+        width="7.5"
+        height="9.5"
+        rx="2.2"
+        fill={`url(#${id}-h)`}
+        fillOpacity="0.18"
+        stroke={`url(#${id}-h)`}
+        strokeWidth="1.45"
+      />
+      <rect
+        x="3.5"
+        y="14"
+        width="7.5"
+        height="6.5"
+        rx="2.2"
+        fill={`url(#${id}-h)`}
+        fillOpacity="0.1"
+        stroke={`url(#${id}-h)`}
+        strokeWidth="1.45"
+      />
+    </svg>
+  );
+}
+
+/**
  * Duotone AI Pre-screen icon: translucent document silhouette + corner viewfinder brackets + scan beam.
  */
 export function DetectScanIcon({ className }: IconProps) {

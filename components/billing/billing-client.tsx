@@ -17,6 +17,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/auth-provider";
@@ -39,6 +40,7 @@ interface MeResponse {
 export function BillingClient() {
   const { locale } = useSite();
   const { refreshUser } = useAuth();
+  const router = useRouter();
   const zh = locale === "zh";
   const searchParams = useSearchParams();
 
@@ -152,6 +154,8 @@ export function BillingClient() {
 
       setPassword("");
       await Promise.all([loadMe(), refreshUser()]);
+      router.replace("/dashboard");
+      router.refresh();
     } finally {
       setAuthBusy(false);
     }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useAuth } from "@/components/auth-provider";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,6 +13,7 @@ import { Card } from "@/components/ui/card";
 export default function OAuthCallbackPage() {
   const router = useRouter();
   const { locale } = useSite();
+  const { refreshUser } = useAuth();
   const zh = locale === "zh";
   const [error, setError] = useState("");
 
@@ -51,7 +53,9 @@ export default function OAuthCallbackPage() {
           } | null;
           throw new Error(json?.error || "oauth_failed");
         }
-        router.replace("/billing");
+        await refreshUser();
+        router.replace("/dashboard");
+        router.refresh();
       })
       .catch((err) => {
         setError(
@@ -62,7 +66,7 @@ export default function OAuthCallbackPage() {
               : "Sign-in failed. Please try again."
         );
       });
-  }, [router, zh]);
+  }, [refreshUser, router, zh]);
 
   return (
     <section className="mx-auto flex min-h-[50vh] max-w-md items-center justify-center px-6 py-20">
