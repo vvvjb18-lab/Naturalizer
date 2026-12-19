@@ -10,10 +10,10 @@ export const rewriterCopy = {
     nav: "AI 改寫",
     page: {
       eyebrow: "自動降 AI 改寫",
-      badge: "臨時測試 · 免費",
+      badge: "一口價 5 點 · 未達標自動退點",
       title: "上傳論文，自動降低 AI 風險。",
       description:
-        "全自動只改高風險段落，鎖定數字、引用與 Word 排版，附獨立複查對比（測試期免費）。",
+        "全自動只改高風險段落，鎖定數字、引用與 Word 排版，附獨立複查對比與未達 <20% 自動退點保障。",
     },
     form: {
       title: "上傳稿件",
@@ -29,7 +29,7 @@ export const rewriterCopy = {
       terms: "服務條款",
       and: "及",
       privacy: "私隱政策",
-      testNote: "測試期間免費，暫不收款。",
+      testNote: "一口價 5 點 · 未達標自動退點",
     },
     flow: {
       title: "自動處理流程",
@@ -153,10 +153,10 @@ export const rewriterCopy = {
     nav: "AI rewrite",
     page: {
       eyebrow: "Automated AI Rewriter",
-      badge: "Free test",
+      badge: "Flat 5 credits · Auto-refund protected",
       title: "Upload your draft. Lower AI risk automatically.",
       description:
-        "Rewrites only high-risk paragraphs while locking numbers, citations, and Word layout — free during testing.",
+        "Rewrites only high-risk paragraphs while locking numbers, citations, and Word layout — protected by automatic credit refund if <20% is not reached.",
     },
     form: {
       title: "Upload your draft",
@@ -173,7 +173,7 @@ export const rewriterCopy = {
       terms: "Terms",
       and: "and",
       privacy: "Privacy Policy",
-      testNote: "Free during testing. No payment is taken yet.",
+      testNote: "Flat 5 credits · Auto-refund if <20% not met",
     },
     flow: {
       title: "How it runs",

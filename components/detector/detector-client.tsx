@@ -20,6 +20,7 @@ import {
   type DragEvent,
 } from "react";
 
+import { useAuth } from "@/components/auth-provider";
 import { DetectorResultPanel } from "@/components/detector/detector-result-panel";
 import { EngineStatusBar } from "@/components/engine-status-bar";
 import { useSite } from "@/components/providers";
@@ -210,6 +211,7 @@ const SAMPLE_RESULTS: Record<SampleKey, DetectorResult> = {
  */
 export function DetectorClient() {
   const { locale } = useSite();
+  const { user, billingEnforced, refreshUser } = useAuth();
   const copy = copyFor(locale);
 
   const [mode, setMode] = useState<Mode>("file");
@@ -378,6 +380,7 @@ export function DetectorClient() {
 
       setStatus("running");
       pollFailCountRef.current = 0;
+      refreshUser().catch(() => {});
       writeSavedDetector({
         jobId: payload.job_id,
         startedAt: startedRef.current,
@@ -548,6 +551,40 @@ export function DetectorClient() {
             </div>
 
             <div className="p-5 sm:p-6">
+              {billingEnforced ? (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-xs">
+                  {user ? (
+                    <>
+                      <span className="text-muted-foreground">
+                        {locale === "zh"
+                          ? `目前餘額 ${user.credits} 點 · 本次預檢消耗 1 點${user.credits === 0 && user.freeTeaserRemaining > 0 ? `（可使用免費預告，剩 ${user.freeTeaserRemaining} 次）` : ""}`
+                          : `Balance: ${user.credits} credits · 1 credit per full check${user.credits === 0 && user.freeTeaserRemaining > 0 ? ` (${user.freeTeaserRemaining} free teasers left)` : ""}`}
+                      </span>
+                      <Link
+                        href="/billing"
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {locale === "zh" ? "前往儲值" : "Top up"}
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-muted-foreground">
+                        {locale === "zh"
+                          ? "尚未登入 · Google 一鍵登入即送 1 點免費完整逐句高亮預檢"
+                          : "Not signed in · Sign in with Google for 1 free full highlighted check"}
+                      </span>
+                      <Link
+                        href="/billing"
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {locale === "zh" ? "立即登入 →" : "Sign in →"}
+                      </Link>
+                    </>
+                  )}
+                </div>
+              ) : null}
+
               {mode === "file" ? (
                 <div>
                   <div

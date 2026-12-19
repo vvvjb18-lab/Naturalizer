@@ -27,13 +27,13 @@ const zh = {
     skip: "跳至主要內容 / Skip to content",
   },
   hero: {
-    badge: "臨時測試 · 免費體驗",
+    badge: "零入庫 Turnitin 風險預檢 · 全自動英文學術改寫",
     titleA: "精準降 AI 風險，",
     titleB: "原意與排版不動。",
     description:
-      "全自動英文學術改寫與 Turnitin 機率預檢。鎖定數字與引用，臨時測試免費。",
-    primary: "免費自動改寫",
-    secondary: "AI 風險預檢",
+      "先以逐句高亮報告定位高風險句，再由全自動改寫鎖定數字、APA 引用與原排版。開戶即送體驗點，未達標自動退點。",
+    primary: "開始風險預檢",
+    secondary: "自動降 AI 改寫",
     note: "不按字數跳錶 · 1 點預檢含逐句高亮 · 5 點全自動改寫 · HK$38 / HK$68 / HK$128 一次買斷",
     previewLabel: "自動改寫示例",
     previewMeta: "只改高風險段 · 數字引用鎖定",
@@ -367,15 +367,15 @@ const zh = {
     ],
   },
   cta: {
-    eyebrow: "臨時測試開放中",
-    title: "免費試用自動改寫與預檢。",
-    description: "免註冊、免付款，上傳檔案幾分鐘見結果。",
-    primary: "免費自動改寫",
-    secondary: "AI 風險預檢",
+    eyebrow: "交稿前最後一道保險",
+    title: "開戶即送免費完整預檢，立即體驗。",
+    description: "Google 一鍵登入、0 入庫風險、未達標自動退點保障。",
+    primary: "前往點數與登入",
+    secondary: "查看逐句高亮預檢",
     note: "不按字數跳錶 · 1 點預檢含逐句高亮 · 5 點全自動改寫 · HK$38 / HK$68 / HK$128",
   },
   footer: {
-    tagline: "精準降 AI 風險，原意與排版不動（臨時測試版）。",
+    tagline: "精準降 AI 風險，原意與排版不動。",
     services: "核心功能",
     about: "安全護欄",
     pricing: "定價",
@@ -387,19 +387,19 @@ const zh = {
     privacy: "私隱政策",
     carousell: "Carousell 商品頁",
     seller: "Carousell 賣家",
-    payment: "收費狀態",
-    paymentValue: "測試期免費（正式上線一次買斷，支援 Alipay HK）",
+    payment: "付款方式",
+    paymentValue: "Stripe 一次買斷（Apple Pay / 信用卡 / Alipay / WeChat Pay）",
     disclaimer:
       "Naturalizer 為獨立自動化軟件服務，與 Turnitin LLC 無官方關聯。本服務不提供代寫，所有機率均為本地統計估算，不保證任何成績或第三方 AI 檢測分數。Turnitin 為 Turnitin LLC 的註冊商標。",
-    serviceRulesTitle: "使用須知",
+    serviceRulesTitle: "服務承諾",
     serviceRules: [
       {
         title: "全自動處理",
         body: "改寫與預檢均由自架模型自動執行，無人工代寫或編輯。",
       },
       {
-        title: "測試期免費",
-        body: "測試期間免費，改寫單次上限 1,200 字，預檢上限 4 MB。",
+        title: "未達標退點保障",
+        body: "自動改寫未達 <20% 目標或系統異常，點數自動退回錢包。",
       },
       {
         title: "絕不入庫",
@@ -445,13 +445,13 @@ const en: Dictionary = {
     skip: "Skip to content / 跳至主要內容",
   },
   hero: {
-    badge: "Pre-launch test · Free to try",
+    badge: "Zero-Repository Turnitin Pre-Screen · Automated Academic Rewriter",
     titleA: "Lower AI risk automatically.",
     titleB: "Keep your paper intact.",
     description:
-      "Automated academic rewriting and Turnitin probability checks. Numbers, citations, and layout stay locked — free during testing.",
-    primary: "Try AI Rewriter",
-    secondary: "Run AI Pre-screen",
+      "Pinpoint risky sentences with Turnitin-style highlights, then rewrite with locked numbers, APA citations, and Word layout. Free welcome credit included.",
+    primary: "Run Risk Pre-Screen",
+    secondary: "Open AI Rewriter",
     note: "Flat per-action credits · 1 credit highlighted check · 5 credits full rewrite · HK$38 / HK$68 / HK$128",
     previewLabel: "Automated rewrite sample",
     previewMeta: "Risk-only targeting · Citations locked",
@@ -802,12 +802,12 @@ const en: Dictionary = {
     ],
   },
   cta: {
-    eyebrow: "Free Pre-Launch Test",
-    title: "Try automated rewriting and pre-screening free.",
+    eyebrow: "Pre-Submission Peace of Mind",
+    title: "Start with a free full highlighted pre-screen.",
     description:
-      "No sign-up or payment required. Upload a draft and get results in minutes.",
-    primary: "Try AI Rewriter",
-    secondary: "Run AI Pre-screen",
+      "One-click Google sign-in, zero repository risk, and automatic refund protection.",
+    primary: "Sign in & Claim Credit",
+    secondary: "Preview Highlighted Audit",
     note: "Flat per-action credits · 1 credit highlighted check · 5 credits full rewrite · HK$38 / HK$68 / HK$128",
   },
   footer: {
@@ -823,19 +823,19 @@ const en: Dictionary = {
     privacy: "Privacy",
     carousell: "Carousell listing",
     seller: "Carousell seller",
-    payment: "Billing status",
-    paymentValue: "Free during testing (one-time packs at launch)",
+    payment: "Payment",
+    paymentValue: "Stripe one-time packs (Apple Pay / Cards / Alipay / WeChat Pay)",
     disclaimer:
       "Naturalizer is an independent automated software service and is not affiliated with Turnitin LLC. We do not ghostwrite; all probabilities are local statistical estimates and do not guarantee any grade or third-party AI detector score. Turnitin is a registered trademark of Turnitin LLC.",
-    serviceRulesTitle: "Usage notes",
+    serviceRulesTitle: "Service commitments",
     serviceRules: [
       {
         title: "Fully automated",
         body: "Both rewriting and pre-screening run on self-hosted models with no manual editing.",
       },
       {
-        title: "Free testing",
-        body: "Free during temporary testing (1,200-word rewrite cap, 4 MB detector cap).",
+        title: "Target refund protection",
+        body: "Credits are automatically refunded if a rewrite misses <20% or hits an error.",
       },
       {
         title: "No repository storage",

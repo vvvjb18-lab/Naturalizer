@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { AuthProvider } from "@/components/auth-provider";
 import { content, type Locale } from "@/lib/i18n";
 
 type Theme = "light" | "dark";
@@ -108,7 +109,11 @@ export function Providers({ children }: { children: ReactNode }) {
     [locale, theme, ready, toggleLocale, toggleTheme]
   );
 
-  return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;
+  return (
+    <SiteContext.Provider value={value}>
+      <AuthProvider>{children}</AuthProvider>
+    </SiteContext.Provider>
+  );
 }
 
 export function useSite() {

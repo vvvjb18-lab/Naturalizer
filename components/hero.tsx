@@ -34,9 +34,9 @@ export function Hero() {
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button asChild size="lg" className="w-full rounded-full sm:w-auto">
-            <Link href="/rewriter">
+            <Link href="/detector">
+              <ScanSearch className="h-4 w-4" aria-hidden="true" />
               {copy.hero.primary}
-              <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
           <Button
@@ -45,9 +45,9 @@ export function Hero() {
             variant="outline"
             className="w-full rounded-full sm:w-auto"
           >
-            <Link href="/detector">
-              <ScanSearch className="h-4 w-4" aria-hidden="true" />
+            <Link href="/rewriter">
               {copy.hero.secondary}
+              <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
         </div>

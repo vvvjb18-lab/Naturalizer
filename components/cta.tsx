@@ -33,7 +33,7 @@ export function Cta() {
               size="lg"
               className="w-full rounded-full sm:w-auto"
             >
-              <Link href="/rewriter">
+              <Link href="/billing">
                 {copy.cta.primary}
                 <ArrowRight aria-hidden="true" />
               </Link>

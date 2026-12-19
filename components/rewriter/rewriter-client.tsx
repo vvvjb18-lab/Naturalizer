@@ -23,6 +23,7 @@ import {
   type DragEvent,
 } from "react";
 
+import { useAuth } from "@/components/auth-provider";
 import { EngineStatusBar } from "@/components/engine-status-bar";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
@@ -109,6 +110,7 @@ function stageIndex(stage: string | null | undefined) {
  */
 export function RewriterClient() {
   const { locale } = useSite();
+  const { user, billingEnforced, refreshUser } = useAuth();
   const copy = rewriterText(locale);
 
   const [file, setFile] = useState<File | null>(null);
@@ -281,6 +283,7 @@ export function RewriterClient() {
       setPosition(payload.position ?? 0);
       setStatus("queued");
       pollFailCountRef.current = 0;
+      refreshUser().catch(() => {});
       writeSavedRewriter({
         jobId: payload.job_id,
         fileName: file.name,
@@ -330,6 +333,7 @@ export function RewriterClient() {
         setRefundedCredits(refund);
         setElapsed(finalElapsed);
         setStatus("done");
+        if (refund > 0) refreshUser().catch(() => {});
         writeSavedRewriter({
           jobId: id,
           fileName: activeFileName || savedFileName || "",
@@ -429,6 +433,40 @@ export function RewriterClient() {
             </div>
 
             <div className="p-5 sm:p-6">
+              {billingEnforced ? (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-xs">
+                  {user ? (
+                    <>
+                      <span className="text-muted-foreground">
+                        {locale === "zh"
+                          ? `目前餘額 ${user.credits} 點 · 全自動改寫一口價 5 點（未達 <20% 自動退點）`
+                          : `Balance: ${user.credits} credits · Flat 5 credits per rewrite (auto-refund protected)`}
+                      </span>
+                      <Link
+                        href="/billing"
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {locale === "zh" ? "前往儲值" : "Top up"}
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-muted-foreground">
+                        {locale === "zh"
+                          ? "尚未登入 · 登入後即可使用自動改寫並享有未達標退點保障"
+                          : "Sign in to run automated rewrites with unmet-target refund protection"}
+                      </span>
+                      <Link
+                        href="/billing"
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {locale === "zh" ? "立即登入 →" : "Sign in →"}
+                      </Link>
+                    </>
+                  )}
+                </div>
+              ) : null}
+
               <div
                 onDragOver={(event) => {
                   event.preventDefault();

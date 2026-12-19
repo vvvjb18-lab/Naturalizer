@@ -6,7 +6,7 @@ import { Providers } from "@/components/providers";
 export const metadata: Metadata = {
   title: "Naturalizer｜精準降 AI 風險，原意與排版不動",
   description:
-    "全自動英文學術改寫與 Turnitin <20% 機率預檢。鎖定數字與 APA 引用，臨時測試免費；正式方案快檢包 HK$9、單篇 HK$19、學期通關包 HK$29（4,500 字 + 10 次預檢）。",
+    "零入庫 Turnitin 逐句風險預檢與全自動英文學術降 AI 改寫。開戶即送體驗點，一次買斷 HK$38 / HK$68 / HK$128，未達標自動退點保障。",
   keywords: [
     "降 AI 改寫",
     "自動學術改寫",

@@ -47,9 +47,11 @@ export interface UserProfile {
   email: string;
   isEduHk: boolean;
   credits: number;
+  freeTeaserRemaining: number;
   referralCode: string;
   hasPurchased: boolean;
   referralCount: number;
+  createdAt: string;
   ledger: LedgerEntry[];
 }
 
@@ -360,7 +362,7 @@ export async function getUserProfile(
   const { data: user, error } = await client
     .from("user_accounts")
     .select(
-      "id, email, is_edu_hk, credits, referral_code, has_purchased"
+      "id, email, is_edu_hk, credits, free_teaser_used, referral_code, has_purchased, created_at"
     )
     .eq("id", userId)
     .maybeSingle();
@@ -373,7 +375,7 @@ export async function getUserProfile(
       .select("id, delta, balance_after, kind, note, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .limit(20),
+      .limit(50),
     client
       .from("user_accounts")
       .select("id", { count: "exact", head: true })
@@ -381,14 +383,18 @@ export async function getUserProfile(
       .eq("referral_rewarded", true),
   ]);
 
+  const teaserUsed = Number(user.free_teaser_used ?? 0);
+
   return {
     id: String(user.id),
     email: String(user.email),
     isEduHk: Boolean(user.is_edu_hk),
     credits: Number(user.credits ?? 0),
+    freeTeaserRemaining: Math.max(0, MAX_FREE_TEASER_CHECKS - teaserUsed),
     referralCode: String(user.referral_code),
     hasPurchased: Boolean(user.has_purchased),
     referralCount: Number(referralCount ?? 0),
+    createdAt: String(user.created_at),
     ledger: (ledgerRows ?? []).map((row) => ({
       id: String(row.id),
       delta: Number(row.delta),

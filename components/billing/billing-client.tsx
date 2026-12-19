@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import { useAuth } from "@/components/auth-provider";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -36,6 +37,7 @@ interface MeResponse {
 
 export function BillingClient() {
   const { locale } = useSite();
+  const { refreshUser } = useAuth();
   const zh = locale === "zh";
   const searchParams = useSearchParams();
 
@@ -148,7 +150,7 @@ export function BillingClient() {
       }
 
       setPassword("");
-      await loadMe();
+      await Promise.all([loadMe(), refreshUser()]);
     } finally {
       setAuthBusy(false);
     }
@@ -156,7 +158,7 @@ export function BillingClient() {
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    await loadMe();
+    await Promise.all([loadMe(), refreshUser()]);
   }
 
   async function handleCheckout(packId: string) {
@@ -240,7 +242,7 @@ export function BillingClient() {
           ? `兌換成功！已入帳 +${json?.credits ?? 0} 點，目前餘額 ${json?.balance ?? 0} 點。`
           : `Redeemed +${json?.credits ?? 0} credits! New balance: ${json?.balance ?? 0}.`
       );
-      await loadMe();
+      await Promise.all([loadMe(), refreshUser()]);
     } finally {
       setRedeemBusy(false);
     }
