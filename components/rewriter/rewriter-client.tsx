@@ -1,0 +1,878 @@
+"use client";
+
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock3,
+  Download,
+  Loader2,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  UploadCloud,
+  X,
+} from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from "react";
+
+import { useSite } from "@/components/providers";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { extensionOf, formatBytes } from "@/lib/detector";
+import { REWRITE_PRICING } from "@/lib/pricing";
+import {
+  REWRITER_ACCEPT,
+  REWRITER_MAX_BYTES,
+  REWRITER_STAGES,
+  percent,
+  rewriterOutcome,
+  type RewriterJob,
+  type RewriterStage,
+  type RewriterSummary,
+} from "@/lib/rewriter";
+import { fill, rewriterText } from "@/lib/rewriter-copy";
+import { cn } from "@/lib/utils";
+
+type UiStatus = "idle" | "uploading" | "queued" | "running" | "done" | "error";
+
+interface ErrorPayload {
+  error?: string;
+  words?: number;
+  min?: number;
+  max?: number;
+}
+
+function formatTail(value: number | null | undefined) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  return `${Number(value).toFixed(1)}%`;
+}
+
+function stageIndex(stage: string | null | undefined) {
+  if (!stage) return -1;
+  return REWRITER_STAGES.indexOf(stage as RewriterStage);
+}
+
+/**
+ * Public automated rewriter client. Submits a DOCX/TXT upload to the
+ * self-hosted pipeline, polls stage progress every 3s, and lets the user
+ * download the rewritten DOCX once verification finishes.
+ */
+export function RewriterClient() {
+  const { locale } = useSite();
+  const copy = rewriterText(locale);
+
+  const [file, setFile] = useState<File | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState<UiStatus>("idle");
+  const [error, setError] = useState("");
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [stage, setStage] = useState<string | null>(null);
+  const [stageInfo, setStageInfo] = useState<{ step?: number; total?: number }>(
+    {}
+  );
+  const [position, setPosition] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [result, setResult] = useState<RewriterSummary | null>(null);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startedRef = useRef(0);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const busy =
+    status === "uploading" || status === "queued" || status === "running";
+
+  useEffect(() => {
+    if (!busy) return;
+    const timer = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startedRef.current) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [busy]);
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearTimeout(pollRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (result) {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [result]);
+
+  function resolveError(code: string, meta?: ErrorPayload | null) {
+    const messages = copy.errors as Record<string, string>;
+    const template = messages[code] || copy.errors.generic;
+    return fill(template, {
+      words: meta?.words,
+      min: meta?.min ?? 50,
+      max: meta?.max ?? REWRITE_PRICING.testMaxWords,
+    });
+  }
+
+  function chooseFile(next: File | undefined) {
+    if (!next) return;
+    const ext = extensionOf(next.name);
+    if (ext !== "docx" && ext !== "txt") {
+      setError(copy.errors.unsupported_file);
+      return;
+    }
+    if (next.size > REWRITER_MAX_BYTES) {
+      setError(copy.errors.file_too_large);
+      return;
+    }
+    setError("");
+    setFile(next);
+    if (status === "error") setStatus("idle");
+  }
+
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+    chooseFile(event.target.files?.[0]);
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    event.currentTarget.classList.remove("border-primary", "bg-primary/5");
+    chooseFile(event.dataTransfer.files?.[0]);
+  }
+
+  function resetAll() {
+    if (pollRef.current) clearTimeout(pollRef.current);
+    setFile(null);
+    setStatus("idle");
+    setError("");
+    setJobId(null);
+    setStage(null);
+    setStageInfo({});
+    setPosition(0);
+    setElapsed(0);
+    setResult(null);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function submit() {
+    if (busy || !file || !consent) return;
+
+    if (pollRef.current) clearTimeout(pollRef.current);
+    setError("");
+    setResult(null);
+    setJobId(null);
+    setStage(null);
+    setStageInfo({});
+    setPosition(0);
+    setElapsed(0);
+    setStatus("uploading");
+    startedRef.current = Date.now();
+
+    try {
+      const form = new FormData();
+      form.append("file", file);
+
+      const response = await fetch("/api/rewriter/jobs", {
+        method: "POST",
+        body: form,
+      });
+
+      const payload = (await response.json().catch(() => null)) as
+        | (ErrorPayload & { job_id?: string; position?: number })
+        | null;
+
+      if (!response.ok || !payload?.job_id) {
+        setStatus("error");
+        setError(resolveError(payload?.error || "generic", payload));
+        return;
+      }
+
+      setJobId(payload.job_id);
+      setPosition(payload.position ?? 0);
+      setStatus("queued");
+      poll(payload.job_id);
+    } catch {
+      setStatus("error");
+      setError(copy.errors.detector_unreachable);
+    }
+  }
+
+  async function poll(id: string) {
+    try {
+      const response = await fetch(`/api/rewriter/jobs/${id}`, {
+        cache: "no-store",
+        headers: { accept: "application/json" },
+      });
+      const payload = (await response.json().catch(() => null)) as
+        | (RewriterJob & ErrorPayload)
+        | null;
+
+      if (!response.ok || !payload) {
+        setStatus("error");
+        setError(resolveError(payload?.error || "generic", payload));
+        return;
+      }
+
+      setStage(payload.stage ?? null);
+      setStageInfo(payload.stage_info ?? {});
+      setPosition(payload.position ?? 0);
+
+      if (payload.status === "done" && payload.result) {
+        setResult(payload.result);
+        setElapsed(Math.round(payload.elapsed || 0));
+        setStatus("done");
+        return;
+      }
+
+      if (payload.status === "error") {
+        setStatus("error");
+        setError(resolveError(payload.error || "rewrite_failed", payload));
+        return;
+      }
+
+      if (Date.now() - startedRef.current > 25 * 60_000) {
+        setStatus("error");
+        setError(copy.errors.rewrite_failed);
+        return;
+      }
+
+      setStatus(payload.status === "queued" ? "queued" : "running");
+      pollRef.current = setTimeout(() => poll(id), 3000);
+    } catch {
+      setStatus("error");
+      setError(copy.errors.detector_unreachable);
+    }
+  }
+
+  const outcome = result ? rewriterOutcome(result) : null;
+  const activeStageIdx = stageIndex(stage);
+
+  return (
+    <section className="border-b border-border/60 bg-muted/30">
+      <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+              {copy.page.eyebrow}
+            </p>
+            <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
+              {copy.page.badge}
+            </span>
+          </div>
+          <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl md:text-6xl">
+            {copy.page.title}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {copy.page.description}
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-5 lg:grid-cols-[1.18fr_0.82fr]">
+          <Card className="overflow-hidden shadow-none">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-6">
+              <h2 className="text-sm font-medium text-foreground">
+                {copy.form.title}
+              </h2>
+              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
+                {copy.form.testNote}
+              </span>
+            </div>
+
+            <div className="p-5 sm:p-6">
+              <div
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.classList.add(
+                    "border-primary",
+                    "bg-primary/5"
+                  );
+                }}
+                onDragLeave={(event) => {
+                  event.currentTarget.classList.remove(
+                    "border-primary",
+                    "bg-primary/5"
+                  );
+                }}
+                onDrop={onDrop}
+                className="flex min-h-[210px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center transition-colors"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <UploadCloud className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <p className="mt-4 text-sm font-medium text-foreground">
+                  {copy.form.dropTitle}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {fill(copy.form.dropSub, {
+                    words: REWRITE_PRICING.testMaxWords.toLocaleString(),
+                  })}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  className="mt-4 rounded-full"
+                  onClick={() => inputRef.current?.click()}
+                >
+                  {copy.form.title}
+                </Button>
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept={REWRITER_ACCEPT}
+                  onChange={onFileChange}
+                  disabled={busy}
+                  className="sr-only"
+                />
+              </div>
+
+              {file ? (
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-[10px] font-semibold text-background">
+                    {extensionOf(file.name).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {file.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatBytes(file.size)}
+                    </p>
+                  </div>
+                  {!busy ? (
+                    <button
+                      type="button"
+                      aria-label={copy.form.remove}
+                      title={copy.form.remove}
+                      onClick={() => {
+                        setFile(null);
+                        if (inputRef.current) inputRef.current.value = "";
+                      }}
+                      className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {copy.form.fileHint}
+              </p>
+
+              <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-background/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  disabled={busy}
+                  onChange={(event) => setConsent(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary"
+                />
+                <span>
+                  <span className="text-foreground">{copy.form.consent}</span>{" "}
+                  <span>
+                    {copy.form.consentLinks}{" "}
+                    <Link
+                      href="/terms"
+                      className="underline underline-offset-4 hover:text-foreground"
+                    >
+                      {copy.form.terms}
+                    </Link>{" "}
+                    {copy.form.and}{" "}
+                    <Link
+                      href="/privacy"
+                      className="underline underline-offset-4 hover:text-foreground"
+                    >
+                      {copy.form.privacy}
+                    </Link>
+                    。
+                  </span>
+                </span>
+              </label>
+
+              {error ? (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-xs leading-relaxed text-destructive"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{error}</span>
+                </div>
+              ) : null}
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  onClick={submit}
+                  disabled={busy || !file || !consent}
+                  className="rounded-full"
+                >
+                  {busy ? (
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {status === "uploading"
+                    ? copy.form.submitting
+                    : busy
+                      ? copy.progress.title
+                      : copy.form.submit}
+                </Button>
+                {busy ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {copy.progress.elapsed} {elapsed} {copy.progress.seconds}
+                  </span>
+                ) : null}
+              </div>
+
+              {busy ? (
+                <div className="mt-6 rounded-xl border border-primary/15 bg-primary/[0.03] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                      <Loader2
+                        className="h-4 w-4 animate-spin text-primary"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {status === "queued"
+                          ? position > 0
+                            ? `${copy.progress.queued} · ${fill(copy.progress.queuedBehind, { n: position })}`
+                            : copy.progress.queued
+                          : stage && stage in copy.progress.stages
+                            ? copy.progress.stages[stage as RewriterStage]
+                            : copy.progress.starting}
+                      </span>
+                    </div>
+                    {stage === "rewriting" &&
+                    stageInfo.step &&
+                    stageInfo.total ? (
+                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-primary">
+                        {fill(copy.progress.round, {
+                          step: stageInfo.step,
+                          total: stageInfo.total,
+                        })}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {copy.progress.eta}
+                  </p>
+
+                  <ol className="mt-4 space-y-2.5">
+                    {REWRITER_STAGES.map((item, idx) => {
+                      const done = activeStageIdx > idx;
+                      const current =
+                        status === "running" && activeStageIdx === idx;
+                      return (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 text-xs"
+                        >
+                          <span
+                            className={cn(
+                              "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px]",
+                              done
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : current
+                                  ? "border-primary bg-primary/10 text-primary"
+                                  : "border-border bg-background text-muted-foreground"
+                            )}
+                          >
+                            {done ? (
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                            ) : current ? (
+                              <Loader2
+                                className="h-3 w-3 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              idx + 1
+                            )}
+                          </span>
+                          <span
+                            className={cn(
+                              done || current
+                                ? "font-medium text-foreground"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {copy.progress.stages[item]}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              ) : null}
+            </div>
+          </Card>
+
+          <div className="flex flex-col gap-4">
+            <Card className="p-5 shadow-none sm:p-6">
+              <h2 className="text-sm font-medium text-foreground">
+                {copy.flow.title}
+              </h2>
+              <ol className="mt-4 space-y-3.5 border-t border-border pt-4">
+                {copy.flow.steps.map((step, index) => (
+                  <li key={step.title} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold tabular-nums text-foreground">
+                      0{index + 1}
+                    </span>
+                    <div>
+                      <p className="text-xs font-medium text-foreground">
+                        {step.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {step.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+
+            <Card className="border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:p-6">
+              <div className="flex items-start gap-3">
+                <ShieldCheck
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-xs font-medium text-foreground">
+                    {copy.flow.guardsTitle}
+                  </p>
+                  <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-muted-foreground">
+                    {copy.flow.guards.map((guard) => (
+                      <li key={guard} className="flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <span>{guard}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+
+        {result && outcome ? (
+          <div ref={resultRef} className="mt-10 scroll-mt-24">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  02 — RESULT
+                </p>
+                <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  {copy.result.title}
+                </h2>
+              </div>
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                {copy.result.elapsed} {elapsed} {copy.progress.seconds}
+              </p>
+            </div>
+
+            <div
+              className={cn(
+                "mt-4 flex items-start gap-3 rounded-xl border px-4 py-3.5",
+                outcome === "safe" || outcome === "already_safe"
+                  ? "border-primary/20 bg-primary/5"
+                  : outcome === "target"
+                    ? "border-border bg-muted/40"
+                    : "border-destructive/20 bg-destructive/5"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold",
+                  outcome === "safe" || outcome === "already_safe"
+                    ? "bg-primary text-primary-foreground"
+                    : outcome === "target"
+                      ? "bg-foreground text-background"
+                      : "bg-destructive text-destructive-foreground"
+                )}
+              >
+                {outcome === "safe" || outcome === "already_safe" ? (
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                ) : outcome === "target" ? (
+                  "~"
+                ) : (
+                  "!"
+                )}
+              </span>
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {copy.result.outcome[outcome].title}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {copy.result.outcome[outcome].body}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              <Card className="p-5 shadow-none">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">
+                    {copy.result.metrics.lt20}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {copy.result.metrics.lt20Hint}
+                  </span>
+                </div>
+                <div className="mt-4 flex items-baseline gap-2.5 tabular-nums">
+                  <span className="text-sm text-muted-foreground">
+                    {percent(result.before?.p_turnitin_lt20)}
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="text-3xl font-semibold tracking-tight text-foreground">
+                    {percent(result.after.p_turnitin_lt20)}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {copy.result.metrics.before} → {copy.result.metrics.after}
+                </p>
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{
+                      width: `${Math.max(
+                        (result.after.p_turnitin_lt20 ?? 0) > 0 ? 2 : 0,
+                        Math.min(100, (result.after.p_turnitin_lt20 ?? 0) * 100)
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </Card>
+
+              <Card className="p-5 shadow-none">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">
+                    {copy.result.metrics.tail}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {copy.result.metrics.tailHint}
+                  </span>
+                </div>
+                <div className="mt-4 flex items-baseline gap-2.5 tabular-nums">
+                  <span className="text-sm text-muted-foreground">
+                    {formatTail(result.before?.raw_p90)}
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="text-3xl font-semibold tracking-tight text-foreground">
+                    {formatTail(result.after.raw_p90)}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {copy.result.metrics.before} → {copy.result.metrics.after}
+                </p>
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn(
+                      "h-full rounded-full",
+                      (result.after.raw_p90 ?? 100) < 25
+                        ? "bg-primary"
+                        : "bg-destructive"
+                    )}
+                    style={{
+                      width: `${Math.max(
+                        (result.after.raw_p90 ?? 0) > 0 ? 2 : 0,
+                        Math.min(100, result.after.raw_p90 ?? 0)
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </Card>
+
+              <Card className="p-5 shadow-none">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">
+                    {copy.result.metrics.independent}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {copy.result.metrics.independentHint}
+                  </span>
+                </div>
+                <div className="mt-4 flex items-baseline gap-2.5 tabular-nums">
+                  <span className="text-sm text-muted-foreground">
+                    {percent(result.independent.before)}
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="text-3xl font-semibold tracking-tight text-foreground">
+                    {percent(result.independent.after)}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {copy.result.metrics.before} → {copy.result.metrics.after}
+                </p>
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn(
+                      "h-full rounded-full",
+                      (result.independent.after ?? 1) < 0.35
+                        ? "bg-primary"
+                        : "bg-blue-600"
+                    )}
+                    style={{
+                      width: `${Math.max(
+                        (result.independent.after ?? 0) > 0 ? 2 : 0,
+                        Math.min(100, (result.independent.after ?? 0) * 100)
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </Card>
+            </div>
+
+            <Card className="mt-4 p-5 shadow-none sm:p-6">
+              <h3 className="text-sm font-medium text-foreground">
+                {copy.result.checks.title}
+              </h3>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="rounded-lg border border-border bg-background/60 p-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    {copy.result.checks.facts}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1 text-xs font-medium",
+                      (result.facts_altered ?? 0) === 0
+                        ? "text-primary"
+                        : "text-destructive"
+                    )}
+                  >
+                    {(result.facts_altered ?? 0) === 0
+                      ? copy.result.checks.factsOk
+                      : fill(copy.result.checks.factsBad, {
+                          n: result.facts_altered,
+                        })}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-background/60 p-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    {copy.result.checks.citations}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1 text-xs font-medium",
+                      result.citations_ok !== false
+                        ? "text-primary"
+                        : "text-destructive"
+                    )}
+                  >
+                    {result.citations_ok !== false
+                      ? copy.result.checks.citationsOk
+                      : copy.result.checks.citationsBad}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-background/60 p-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    {copy.result.checks.format}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1 text-xs font-medium",
+                      result.format_ok !== false
+                        ? "text-primary"
+                        : "text-destructive"
+                    )}
+                  >
+                    {result.format_ok !== false
+                      ? copy.result.checks.formatOk
+                      : copy.result.checks.formatBad}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-background/60 p-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    {copy.result.checks.length}
+                  </p>
+                  <p className="mt-1 text-xs font-medium tabular-nums text-foreground">
+                    {fill(copy.result.checks.lengthValue, {
+                      before: result.words_before ?? "—",
+                      after: result.words_after ?? "—",
+                    })}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-background/60 p-3">
+                  <p className="text-[11px] text-muted-foreground">
+                    {copy.result.checks.changed}
+                  </p>
+                  <p className="mt-1 text-xs font-medium tabular-nums text-foreground">
+                    {fill(copy.result.checks.changedValue, {
+                      changed: result.paragraphs_changed ?? 0,
+                      total: result.paragraphs_total ?? 0,
+                    })}
+                  </p>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="mt-4 flex flex-col items-start justify-between gap-4 border-primary/15 bg-primary/[0.04] p-5 shadow-none sm:flex-row sm:items-center sm:p-6">
+              <div className="flex flex-wrap items-center gap-3">
+                {jobId ? (
+                  <Button asChild className="rounded-full">
+                    <a href={`/api/rewriter/jobs/${jobId}/download`} download>
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      {copy.result.download}
+                    </a>
+                  </Button>
+                ) : null}
+                <Button asChild variant="outline" className="rounded-full">
+                  <Link href="/detector">
+                    {copy.result.recheck}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={resetAll}
+                className="rounded-full text-muted-foreground hover:text-foreground"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                {copy.result.again}
+              </Button>
+            </Card>
+
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+              {copy.result.disclaimer}
+            </p>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

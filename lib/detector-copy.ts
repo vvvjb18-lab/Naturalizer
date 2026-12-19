@@ -4,10 +4,10 @@ export const detectorCopy = {
   zh: {
     nav: "AI 檢測",
     promo: {
-      eyebrow: "服務一 · 臨時測試版",
+      eyebrow: "服務二 · 臨時測試版",
       title: "Turnitin <20% 機率預檢：先看風險，再決定怎麼改。",
       description:
-        "專為本平台雙服務打造的本地 Turnitin 機率預測器：上傳 DOCX / PDF / TXT，即時估算落入 <20%、0% 與 100% 區間的機率。目前屬臨時測試階段（尚未正式上線），不取代官方 Turnitin 報告，但能精準輔助改寫前後分流。",
+        "獨立的本地 Turnitin 機率預測器：上傳 DOCX / PDF / TXT，10–30 秒估算落入 <20%、0% 與 100% 區間的機率。正式定價 HK$3/次，臨時測試期間免費；統計分流參考，不代表 Turnitin 官方分數。",
       cta: "體驗 AI 檢測（測試版）",
       note: "PDF / DOCX / TXT · 常駐約 10–30 秒 · 檔案不存入資料庫",
     },
@@ -20,8 +20,8 @@ export const detectorCopy = {
         "檔案只送到自架推理 API 處理，完成後暫存檔立即刪除；本站不將論文內容寫入資料庫。",
       privacyShort: "只送到自架 API",
       serviceNote:
-        "服務二：高學術品質降 AI 改寫——保留原文論點、數字、APA 引用與 Word 排版，專為壓低 Turnitin 風險並守住學術品質。",
-      serviceCta: "查看降 AI 學術改寫服務",
+        "服務一：全自動降 AI 學術改寫——只改高風險段落，鎖定數字、APA 引用與原 Word 排版，3–8 分鐘完成（測試期間免費）。",
+      serviceCta: "直接試用自動降 AI 改寫",
     },
     form: {
       fileTab: "上載檔案",
@@ -75,10 +75,10 @@ export const detectorCopy = {
       readMore: "怎樣解讀這些概率？",
       readMoreBody:
         "P(<20%) 是最可用的 triage 頭：它包含 0% 與 1–19%。P(0%) 與 P(100%) 的訓練樣本很少，現階段只宜作 diagnostic / risk score，不應當成精確的 ground truth。三個值滿足 P(0) ≤ P(<20) 與 P(<20) + P(100) ≤ 1。",
-      cta: "需要高學術品質降 AI 改寫？",
+      cta: "風險偏高？試用自動降 AI 改寫",
       ctaBody:
-        "服務二針對高風險段落精準降 AI，鎖定數字、APA 引用與原 Word 排版，兼顧 Turnitin <20% 目標與學術品質（臨時測試階段）。",
-      ctaButton: "查看降 AI 改寫報價",
+        "全自動定位高風險段落並改寫，鎖定數字、APA 引用與 Word 排版，改完再以獨立模型複查並提供前後對比（臨時測試期間免費）。",
+      ctaButton: "前往自動改寫（免費測試）",
     },
     errors: {
       detector_not_configured:
@@ -97,10 +97,10 @@ export const detectorCopy = {
   en: {
     nav: "AI check",
     promo: {
-      eyebrow: "Service 1 · Temporary Test",
+      eyebrow: "Service 2 · Temporary Test",
       title: "Turnitin <20% probability pre-screen before you revise.",
       description:
-        "Built specifically for our two-service workflow: upload a DOCX, PDF, or TXT essay to estimate Turnitin <20%, 0%, and 100% probabilities. Currently in temporary pre-launch testing — not an official Turnitin report, but a reliable triage signal.",
+        "Standalone local Turnitin probability estimator: upload a DOCX, PDF, or TXT essay to estimate <20%, 0%, and 100% probabilities in 10–30 seconds. Planned price HK$3/check, free during temporary testing — statistical triage only, not an official Turnitin score.",
       cta: "Try AI Detector (Beta)",
       note: "PDF / DOCX / TXT · ~10–30s warm · not stored in a database",
     },
@@ -113,8 +113,8 @@ export const detectorCopy = {
         "The file is sent only to our self-hosted inference API for processing; the temporary copy is deleted when the job finishes. The site does not write paper content to a database.",
       privacyShort: "Self-hosted API only",
       serviceNote:
-        "Service 2: High-academic-quality AI-reduction rewriting — preserves your arguments, numbers, APA citations, and original Word layout.",
-      serviceCta: "See the AI-reduction service",
+        "Service 1: Automated AI-reduction academic rewriting — rewrites only high-risk paragraphs while locking numbers, APA citations, and Word layout (free during testing).",
+      serviceCta: "Try the automated rewriter",
     },
     form: {
       fileTab: "Upload a file",
@@ -168,10 +168,10 @@ export const detectorCopy = {
       readMore: "How should I read these probabilities?",
       readMoreBody:
         "P(<20%) is the useful triage head: it includes 0% and 1–19%. P(0%) and P(100%) have very few training examples, so use them only as diagnostic or risk signals, not exact ground truth. The three values satisfy P(0) ≤ P(<20) and P(<20) + P(100) ≤ 1.",
-      cta: "Need to bring the score down?",
+      cta: "Need to bring the risk down?",
       ctaBody:
-        "Naturalizer revises tone and rhythm by hand while preserving your argument, data, and citations. Get a quote before you decide to send the draft.",
-      ctaButton: "Get a human revision quote",
+        "Our automated rewriter targets only high-risk paragraphs, locks your numbers, APA citations, and Word layout, and runs an independent before/after check (free during testing).",
+      ctaButton: "Try automated rewrite (free test)",
     },
     errors: {
       detector_not_configured:

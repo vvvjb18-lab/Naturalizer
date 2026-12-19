@@ -1,13 +1,11 @@
 "use client";
 
-import { ArrowRight, ExternalLink, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, ScanSearch } from "lucide-react";
 
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
-import {
-  CAROUSELL_LISTING_URL,
-  WHATSAPP_URL,
-} from "@/lib/site";
+import { CAROUSELL_LISTING_URL } from "@/lib/site";
 
 /**
  * Closing call to action. A single inverted panel gives the scroll a clear
@@ -35,10 +33,10 @@ export function Cta() {
               size="lg"
               className="w-full rounded-full sm:w-auto"
             >
-              <a href="#order">
+              <Link href="/rewriter">
                 {copy.cta.primary}
                 <ArrowRight aria-hidden="true" />
-              </a>
+              </Link>
             </Button>
             <Button
               asChild
@@ -46,10 +44,10 @@ export function Cta() {
               variant="outline"
               className="w-full rounded-full border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background sm:w-auto"
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+              <Link href="/detector">
+                <ScanSearch className="h-4 w-4" aria-hidden="true" />
                 {copy.cta.secondary}
-                <MessageCircle aria-hidden="true" />
-              </a>
+              </Link>
             </Button>
           </div>
           <p className="mt-5 text-xs text-background/55">{copy.cta.note}</p>

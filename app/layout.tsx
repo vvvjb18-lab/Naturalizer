@@ -4,22 +4,21 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Naturalizer｜中英雙語學術論文自然化 · 人手修訂",
+  title: "Naturalizer｜自動降 AI 學術改寫 · Turnitin 機率預檢（臨時測試版）",
   description:
-    "中英雙語學術論文自然化與人手修訂。首 600 字 HK$85，其後按字數分層計費，可選 90／60／30 分鐘時效，附修改後 Turnitin AI 檢測報告。支援中文、英文及中英雙語稿件。",
+    "全自動英文學術降 AI 改寫與 Turnitin <20% 機率預檢。首 600 字 HK$25 起、獨立檢測 HK$3/次（臨時測試期間免費）；鎖定數字、APA 引用與 Word 排版，3–8 分鐘自動完成。",
   keywords: [
-    "學術論文潤色",
-    "論文自然化",
+    "降 AI 改寫",
+    "自動學術改寫",
+    "Turnitin 機率檢測",
     "AI 檢測",
-    "Turnitin",
-    "academic editing Hong Kong",
-    "Chinese English thesis editing",
-    "humanize academic writing",
+    "academic rewriting",
+    "Turnitin AI probability",
   ],
   openGraph: {
-    title: "Naturalizer｜中英雙語學術論文自然化",
+    title: "Naturalizer｜自動降 AI 學術改寫 · Turnitin 機率預檢",
     description:
-      "人手逐句修訂，保留你的論點與聲音。即時按字數報價，附修改後 Turnitin AI 報告。",
+      "全自動定位高風險段落並改寫，鎖定數字與 APA 引用，改後獨立複查並提供前後對比。臨時測試期間免費體驗。",
     type: "website",
     locale: "zh_HK",
     alternateLocale: ["en_HK"],

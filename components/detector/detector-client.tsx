@@ -472,7 +472,7 @@ export function DetectorClient() {
                     {copy.page.serviceNote}
                   </p>
                   <Link
-                    href="/#order"
+                    href="/rewriter"
                     className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
                   >
                     {copy.page.serviceCta}
@@ -659,7 +659,7 @@ export function DetectorClient() {
                 </div>
               </div>
               <Button asChild className="shrink-0 rounded-full">
-                <Link href="/#order">
+                <Link href="/rewriter">
                   {copy.result.ctaButton}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

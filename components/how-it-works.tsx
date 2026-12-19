@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { useSite } from "@/components/providers";
@@ -44,11 +45,11 @@ export function HowItWorks() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-5 border-t border-border pt-8 sm:flex-row">
           <p className="text-sm text-muted-foreground">{copy.process.note}</p>
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <a href="#order">
+          <Button asChild variant="outline" className="w-full rounded-full sm:w-auto">
+            <Link href="/rewriter">
               {copy.nav.cta}
               <ArrowRight aria-hidden="true" />
-            </a>
+            </Link>
           </Button>
         </div>
       </div>

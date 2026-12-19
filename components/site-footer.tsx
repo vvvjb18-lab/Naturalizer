@@ -5,6 +5,7 @@ import { ExternalLink, MessageCircle } from "lucide-react";
 
 import { useSite } from "@/components/providers";
 import { detectorCopy } from "@/lib/detector-copy";
+import { rewriterCopy } from "@/lib/rewriter-copy";
 import {
   CAROUSELL_LISTING_URL,
   CAROUSELL_SELLER_URL,
@@ -17,11 +18,11 @@ export function SiteFooter() {
   const { copy, locale } = useSite();
 
   const links = [
-    { href: "/#services", label: copy.footer.services },
+    { href: "/rewriter", label: rewriterCopy[locale].nav },
     { href: "/detector", label: detectorCopy[locale].nav },
+    { href: "/#services", label: copy.footer.services },
     { href: "/#about", label: copy.footer.about },
     { href: "/#pricing", label: copy.footer.pricing },
-    { href: "/#order", label: copy.footer.order },
     { href: "/#faq", label: copy.footer.faq },
   ];
 

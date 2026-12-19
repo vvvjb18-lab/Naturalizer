@@ -148,3 +148,63 @@ export function formatHKD(amount: number, locale: "zh" | "en") {
     maximumFractionDigits: 2,
   }).format(amount);
 }
+
+
+/* -------------------------------------------------------------------------
+ * Automated services pricing (current).
+ *
+ * The rewriter and the Turnitin-probability checker are fully automated, so
+ * the price follows compute time rather than editor time. Everything on the
+ * public site reads from this block; change a number here and the pricing
+ * table, calculator, and FAQ examples all follow.
+ *
+ * The site is in temporary test mode: nothing is charged yet. These are the
+ * planned launch prices.
+ * ---------------------------------------------------------------------- */
+export const REWRITE_PRICING = {
+  /** Flat price covering the first `includedWords` words. */
+  basePrice: 25,
+  includedWords: 600,
+  /** Progressive rates on the words above `includedWords`. */
+  tiers: [
+    { upTo: 1500, rate: 0.03 },
+    { upTo: 3000, rate: 0.025 },
+    { upTo: null, rate: 0.02 },
+  ],
+  /** Hard cap per document while the service runs on a single local GPU. */
+  testMaxWords: 1200,
+  /** Standalone probability check. A rewrite order includes its own checks. */
+  detectorPrice: 3,
+  detectorMaxWords: 1500,
+} as const;
+
+export interface RewriteQuote {
+  words: number;
+  amount: number;
+  /** True when the word count is above the temporary test limit. */
+  overTestLimit: boolean;
+}
+
+export function calculateRewriteQuote(words: number): RewriteQuote {
+  const safeWords = Number.isFinite(words) ? Math.max(0, Math.floor(words)) : 0;
+  const { basePrice, includedWords, tiers, testMaxWords } = REWRITE_PRICING;
+
+  let amount = 0;
+  if (safeWords > 0) {
+    amount = basePrice;
+    let previousLimit: number = includedWords;
+    for (const tier of tiers) {
+      const upperLimit = tier.upTo ?? safeWords;
+      const segmentWords = Math.min(safeWords, upperLimit) - previousLimit;
+      if (segmentWords > 0) amount += segmentWords * tier.rate;
+      if (safeWords <= upperLimit) break;
+      previousLimit = upperLimit;
+    }
+  }
+
+  return {
+    words: safeWords,
+    amount: roundCurrency(amount),
+    overTestLimit: safeWords > testMaxWords,
+  };
+}

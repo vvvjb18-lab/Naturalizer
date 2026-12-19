@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { WHATSAPP_URL } from "@/lib/site";
 
 /**
- * Hero: the value proposition, two order-focused actions, and a bilingual
- * before/after excerpt that makes the human edit tangible.
+ * Hero: the value proposition, two automated-service actions (/rewriter & /detector),
+ * and an academic before/after excerpt.
  */
 export function Hero() {
   const { copy, locale } = useSite();
@@ -20,8 +20,8 @@ export function Hero() {
         <div className="mb-5 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
             {locale === "zh"
-              ? "臨時測試版（尚未正式上線）· 專營兩項服務：Turnitin 機率檢測 ＋ 高學術品質降 AI 改寫"
-              : "Temporary Test Preview (Pre-launch) · Two core services: Turnitin AI Pre-Screen + High-Quality Academic Rewriting"}
+              ? "臨時測試版（免費體驗，尚未正式上線）· 兩大自動化服務：自動降 AI 學術改寫 ＋ Turnitin 機率預檢"
+              : "Temporary Test Preview (Free, Pre-launch) · Two automated services: Academic AI Rewriter + Turnitin Probability Check"}
           </span>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3.5 py-1 text-xs text-muted-foreground">
@@ -42,10 +42,10 @@ export function Hero() {
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button asChild size="lg" className="w-full rounded-full sm:w-auto">
-            <a href="#order">
+            <Link href="/rewriter">
               {copy.hero.primary}
               <ArrowRight aria-hidden="true" />
-            </a>
+            </Link>
           </Button>
           <Button
             asChild
@@ -55,7 +55,7 @@ export function Hero() {
           >
             <Link href="/detector">
               <ScanSearch className="h-4 w-4" aria-hidden="true" />
-              {locale === "zh" ? "Turnitin 機率檢測（測試）" : "Turnitin AI Check (Beta)"}
+              {copy.hero.secondary}
             </Link>
           </Button>
         </div>

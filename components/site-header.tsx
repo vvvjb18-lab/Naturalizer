@@ -7,6 +7,7 @@ import { useSite } from "@/components/providers";
 import { LanguageToggle, ThemeToggle } from "@/components/site-controls";
 import { Button } from "@/components/ui/button";
 import { detectorCopy } from "@/lib/detector-copy";
+import { rewriterCopy } from "@/lib/rewriter-copy";
 import { CAROUSELL_LISTING_URL, WHATSAPP_URL } from "@/lib/site";
 
 /**
@@ -17,10 +18,10 @@ export function SiteHeader() {
   const { copy, locale } = useSite();
 
   const links = [
-    { href: "/#services", label: copy.nav.services },
+    { href: "/rewriter", label: rewriterCopy[locale].nav },
     { href: "/detector", label: detectorCopy[locale].nav },
+    { href: "/#services", label: copy.nav.services },
     { href: "/#process", label: copy.nav.process },
-    { href: "/#about", label: copy.nav.about },
     { href: "/#pricing", label: copy.nav.pricing },
     { href: "/#faq", label: copy.nav.faq },
   ];
@@ -73,11 +74,11 @@ export function SiteHeader() {
           <LanguageToggle />
           <ThemeToggle />
           <Button asChild size="sm" className="rounded-full px-3 sm:px-4">
-            <a href="/#order">
+            <Link href="/rewriter">
               <span className="hidden sm:inline">{copy.nav.cta}</span>
               <span className="sm:hidden">{copy.nav.ctaShort}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            </Link>
           </Button>
         </div>
       </div>

@@ -9,7 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { CAROUSELL_LISTING_URL } from "@/lib/site";
+import { WHATSAPP_URL } from "@/lib/site";
 
 /**
  * FAQ as a two-column block: a static intro on the left, a Radix accordion
@@ -34,7 +34,7 @@ export function Faq() {
           <p className="mt-6 text-sm text-muted-foreground">
             {copy.faq.contactPrompt}{" "}
             <a
-              href={CAROUSELL_LISTING_URL}
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
