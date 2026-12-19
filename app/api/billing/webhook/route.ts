@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import type Stripe from "stripe";
+
+import { fulfillStripeTopup } from "@/lib/billing/store";
+import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  if (!isStripeConfigured()) {
+    return NextResponse.json(
+      { error: "stripe_not_configured" },
+      { status: 503 }
+    );
+  }
+
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+  if (!webhookSecret) {
+    return NextResponse.json(
+      { error: "webhook_secret_not_configured" },
+      { status: 503 }
+    );
+  }
+
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) {
+    return NextResponse.json({ error: "missing_signature" }, { status: 400 });
+  }
+
+  const rawBody = await request.text();
+  let event: Stripe.Event;
+
+  try {
+    event = getStripe().webhooks.constructEvent(
+      rawBody,
+      signature,
+      webhookSecret
+    );
+  } catch {
+    return NextResponse.json({ error: "invalid_signature" }, { status: 400 });
+  }
+
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (session.payment_status === "paid") {
+      const userId = session.metadata?.userId || session.client_reference_id;
+      const packId = session.metadata?.packId;
+      if (userId && packId) {
+        try {
+          await fulfillStripeTopup({
+            userId,
+            packId,
+            sessionId: session.id,
+          });
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : "fulfillment_failed";
+          return NextResponse.json({ error: message }, { status: 500 });
+        }
+      }
+    }
+  }
+
+  return NextResponse.json({ received: true });
+}

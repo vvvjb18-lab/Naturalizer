@@ -20,8 +20,7 @@ export function SiteHeader() {
   const links = [
     { href: "/rewriter", label: rewriterCopy[locale].nav },
     { href: "/detector", label: detectorCopy[locale].nav },
-    { href: "/#services", label: copy.nav.services },
-    { href: "/#process", label: copy.nav.process },
+    { href: "/billing", label: locale === "zh" ? "點數儲值" : "Credits" },
     { href: "/#pricing", label: copy.nav.pricing },
     { href: "/#faq", label: copy.nav.faq },
   ];

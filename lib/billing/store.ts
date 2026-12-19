@@ -1,0 +1,447 @@
+import { randomBytes } from "node:crypto";
+
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+import { CREDIT_RULES, getCreditPack } from "@/lib/billing/packs";
+import { hashUserPassword, verifyUserPassword } from "@/lib/billing/session";
+
+let _client: SupabaseClient | null = null;
+
+export function isBillingStoreConfigured(): boolean {
+  return Boolean(
+    process.env.SUPABASE_URL?.trim() &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  );
+}
+
+function db(): SupabaseClient {
+  if (_client) return _client;
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) {
+    throw new Error("billing_store_not_configured");
+  }
+  _client = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return _client;
+}
+
+export interface LedgerEntry {
+  id: string;
+  delta: number;
+  balanceAfter: number;
+  kind: string;
+  note: string;
+  createdAt: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  isEduHk: boolean;
+  credits: number;
+  referralCode: string;
+  hasPurchased: boolean;
+  referralCount: number;
+  ledger: LedgerEntry[];
+}
+
+function makeReferralCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(6);
+  let out = "NAT-";
+  for (let i = 0; i < 6; i++) {
+    out += chars[bytes[i]! % chars.length];
+  }
+  return out;
+}
+
+function makePromoCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(8);
+  let a = "";
+  let b = "";
+  for (let i = 0; i < 4; i++) a += chars[bytes[i]! % chars.length];
+  for (let i = 4; i < 8; i++) b += chars[bytes[i]! % chars.length];
+  return `NAT-${a}-${b}`;
+}
+
+export function isEduHkEmail(email: string): boolean {
+  return email.toLowerCase().trim().endsWith(".edu.hk");
+}
+
+export async function creditWallet(
+  userId: string,
+  delta: number,
+  kind: string,
+  refKey: string | null,
+  note = ""
+): Promise<{ applied: boolean; balance: number }> {
+  const { data, error } = await db().rpc("credit_wallet", {
+    p_user_id: userId,
+    p_delta: delta,
+    p_kind: kind,
+    p_ref_key: refKey,
+    p_note: note,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    applied: Boolean(row?.applied),
+    balance: Number(row?.balance ?? 0),
+  };
+}
+
+export async function debitWallet(
+  userId: string,
+  amount: number,
+  kind: string,
+  refKey: string | null,
+  note = ""
+): Promise<{ ok: boolean; balance: number }> {
+  const { data, error } = await db().rpc("debit_wallet", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_kind: kind,
+    p_ref_key: refKey,
+    p_note: note,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    ok: Boolean(row?.ok),
+    balance: Number(row?.balance ?? 0),
+  };
+}
+
+export async function registerUser(input: {
+  email: string;
+  password: string;
+  referralCode?: string;
+}): Promise<{ id: string; email: string }> {
+  const email = input.email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("invalid_email");
+  }
+  if (input.password.length < 6) {
+    throw new Error("password_too_short");
+  }
+
+  const client = db();
+  const { data: existing } = await client
+    .from("user_accounts")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (existing) {
+    throw new Error("email_exists");
+  }
+
+  let referredBy: string | null = null;
+  const cleanRef = input.referralCode?.trim().toUpperCase();
+  if (cleanRef) {
+    const { data: referrer } = await client
+      .from("user_accounts")
+      .select("id")
+      .eq("referral_code", cleanRef)
+      .maybeSingle();
+    if (referrer?.id) {
+      referredBy = referrer.id as string;
+    }
+  }
+
+  const isEdu = isEduHkEmail(email);
+  const passwordHash = hashUserPassword(input.password);
+
+  let createdId: string | null = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = makeReferralCode();
+    const { data, error } = await client
+      .from("user_accounts")
+      .insert({
+        email,
+        password_hash: passwordHash,
+        is_edu_hk: isEdu,
+        credits: 0,
+        referral_code: code,
+        referred_by: referredBy,
+      })
+      .select("id")
+      .single();
+
+    if (!error && data?.id) {
+      createdId = data.id as string;
+      break;
+    }
+    if (error && !error.message.includes("referral_code")) {
+      throw new Error(error.message);
+    }
+  }
+
+  if (!createdId) {
+    throw new Error("registration_failed");
+  }
+
+  await creditWallet(
+    createdId,
+    CREDIT_RULES.signupBonus,
+    "signup_bonus",
+    `signup:${createdId}`,
+    "New account welcome credits"
+  );
+
+  if (isEdu) {
+    await creditWallet(
+      createdId,
+      CREDIT_RULES.eduHkBonus,
+      "edu_bonus",
+      `edu:${createdId}`,
+      ".edu.hk student verification bonus"
+    );
+  }
+
+  return { id: createdId, email };
+}
+
+export async function authenticateUser(input: {
+  email: string;
+  password: string;
+}): Promise<{ id: string; email: string } | null> {
+  const email = input.email.trim().toLowerCase();
+  const { data, error } = await db()
+    .from("user_accounts")
+    .select("id, email, password_hash")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  if (!verifyUserPassword(input.password, String(data.password_hash))) {
+    return null;
+  }
+  return { id: String(data.id), email: String(data.email) };
+}
+
+export async function getUserProfile(
+  userId: string
+): Promise<UserProfile | null> {
+  const client = db();
+  const { data: user, error } = await client
+    .from("user_accounts")
+    .select(
+      "id, email, is_edu_hk, credits, referral_code, has_purchased"
+    )
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error || !user) return null;
+
+  const [{ data: ledgerRows }, { count: referralCount }] = await Promise.all([
+    client
+      .from("credit_ledger")
+      .select("id, delta, balance_after, kind, note, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    client
+      .from("user_accounts")
+      .select("id", { count: "exact", head: true })
+      .eq("referred_by", userId)
+      .eq("referral_rewarded", true),
+  ]);
+
+  return {
+    id: String(user.id),
+    email: String(user.email),
+    isEduHk: Boolean(user.is_edu_hk),
+    credits: Number(user.credits ?? 0),
+    referralCode: String(user.referral_code),
+    hasPurchased: Boolean(user.has_purchased),
+    referralCount: Number(referralCount ?? 0),
+    ledger: (ledgerRows ?? []).map((row) => ({
+      id: String(row.id),
+      delta: Number(row.delta),
+      balanceAfter: Number(row.balance_after),
+      kind: String(row.kind),
+      note: String(row.note ?? ""),
+      createdAt: String(row.created_at),
+    })),
+  };
+}
+
+/**
+ * Triggers the bilateral +10/+10 referral reward on a referred user's
+ * first paid top-up (Stripe checkout or paid redeem code).
+ */
+async function triggerReferralRewardIfEligible(userId: string) {
+  const client = db();
+  const { data: user } = await client
+    .from("user_accounts")
+    .select("id, referred_by, referral_rewarded")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!user || !user.referred_by || user.referral_rewarded) return;
+
+  // Claim atomically so concurrent webhooks cannot trigger twice
+  const { data: claimed } = await client
+    .from("user_accounts")
+    .update({ referral_rewarded: true, updated_at: new Date().toISOString() })
+    .eq("id", userId)
+    .eq("referral_rewarded", false)
+    .select("id, referred_by")
+    .maybeSingle();
+
+  if (!claimed?.referred_by) return;
+
+  const referrerId = String(claimed.referred_by);
+  await Promise.all([
+    creditWallet(
+      userId,
+      CREDIT_RULES.referralBonusEach,
+      "referral_bonus",
+      `ref:referee:${userId}`,
+      "First top-up referral bonus"
+    ),
+    creditWallet(
+      referrerId,
+      CREDIT_RULES.referralBonusEach,
+      "referral_bonus",
+      `ref:referrer:${userId}`,
+      "Friend completed first top-up"
+    ),
+  ]);
+}
+
+export async function fulfillStripeTopup(input: {
+  userId: string;
+  packId: string;
+  sessionId: string;
+}): Promise<{ applied: boolean; balance: number }> {
+  const pack = getCreditPack(input.packId);
+  if (!pack) throw new Error("unknown_pack");
+
+  const client = db();
+  const { data: user } = await client
+    .from("user_accounts")
+    .select("id, has_purchased")
+    .eq("id", input.userId)
+    .maybeSingle();
+
+  if (!user) throw new Error("user_not_found");
+
+  const isFirstPurchase = !user.has_purchased;
+
+  const main = await creditWallet(
+    input.userId,
+    pack.credits,
+    "stripe_topup",
+    `stripe:${input.sessionId}`,
+    `${pack.name.zh} (HK$${pack.priceHkd})`
+  );
+
+  let finalBalance = main.balance;
+
+  if (main.applied) {
+    if (isFirstPurchase) {
+      await client
+        .from("user_accounts")
+        .update({ has_purchased: true, updated_at: new Date().toISOString() })
+        .eq("id", input.userId);
+
+      if (pack.firstTopupBonus > 0) {
+        const bonus = await creditWallet(
+          input.userId,
+          pack.firstTopupBonus,
+          "first_topup_bonus",
+          `first_bonus:${input.userId}`,
+          `${pack.name.zh} first top-up bonus`
+        );
+        finalBalance = bonus.balance;
+      }
+
+      await triggerReferralRewardIfEligible(input.userId);
+    }
+  }
+
+  return { applied: main.applied, balance: finalBalance };
+}
+
+export async function redeemPromoCode(input: {
+  userId: string;
+  code: string;
+}): Promise<{ credits: number; balance: number }> {
+  const code = input.code.trim().toUpperCase();
+  if (!code) throw new Error("invalid_code");
+
+  const client = db();
+  const { data: promo } = await client
+    .from("redeem_codes")
+    .select("code, credits, max_uses, used_count, expires_at, note")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (!promo) throw new Error("code_not_found");
+  if (promo.expires_at && new Date(promo.expires_at) < new Date()) {
+    throw new Error("code_expired");
+  }
+  if (Number(promo.used_count) >= Number(promo.max_uses)) {
+    throw new Error("code_exhausted");
+  }
+
+  const { error: useErr } = await client
+    .from("redeem_code_uses")
+    .insert({ code, user_id: input.userId });
+
+  if (useErr) {
+    throw new Error("code_already_used");
+  }
+
+  await client
+    .from("redeem_codes")
+    .update({ used_count: Number(promo.used_count) + 1 })
+    .eq("code", code);
+
+  const credits = Number(promo.credits);
+  const res = await creditWallet(
+    input.userId,
+    credits,
+    "redeem_code",
+    `redeem:${code}:${input.userId}`,
+    promo.note ? `Code ${code} (${promo.note})` : `Code ${code}`
+  );
+
+  // Mark as purchased & trigger referral if code grants >= 10 credits (paid pack)
+  if (credits >= 10) {
+    await client
+      .from("user_accounts")
+      .update({ has_purchased: true, updated_at: new Date().toISOString() })
+      .eq("id", input.userId);
+    await triggerReferralRewardIfEligible(input.userId);
+  }
+
+  return { credits, balance: res.balance };
+}
+
+export async function createRedeemCode(input: {
+  credits: number;
+  maxUses?: number;
+  note?: string;
+  createdBy: string;
+}): Promise<{ code: string; credits: number; maxUses: number }> {
+  const credits = Math.max(1, Math.min(500, Math.floor(input.credits)));
+  const maxUses = Math.max(1, Math.min(1000, Math.floor(input.maxUses ?? 1)));
+  const code = makePromoCode();
+
+  const { error } = await db().from("redeem_codes").insert({
+    code,
+    credits,
+    max_uses: maxUses,
+    note: (input.note ?? "").slice(0, 120),
+    created_by: input.createdBy,
+  });
+
+  if (error) throw new Error(error.message);
+  return { code, credits, maxUses };
+}

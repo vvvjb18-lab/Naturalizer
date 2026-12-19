@@ -1,5 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { CREDIT_RULES, isBillingEnforced } from "@/lib/billing/packs";
+import { getCurrentUser } from "@/lib/billing/session";
+import { creditWallet, debitWallet } from "@/lib/billing/store";
 import {
   detectorApiConfig,
   detectorFetch,
@@ -46,11 +50,47 @@ export async function POST(request: Request) {
   const filename = request.headers.get("x-filename");
   if (filename) headers.set("x-filename", filename);
 
+  const enforced = isBillingEnforced();
+  let chargedUserId: string | null = null;
+  let chargeRef: string | null = null;
+
+  if (enforced) {
+    const user = getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "auth_required" }, { status: 401 });
+    }
+    chargeRef = `det:${randomUUID()}`;
+    const debit = await debitWallet(
+      user.id,
+      CREDIT_RULES.detectorCost,
+      "detector_use",
+      chargeRef,
+      "AI probability pre-screen"
+    );
+    if (!debit.ok) {
+      return NextResponse.json(
+        { error: "insufficient_credits", required: CREDIT_RULES.detectorCost, balance: debit.balance },
+        { status: 402 }
+      );
+    }
+    chargedUserId = user.id;
+  }
+
   const upstream = await detectorFetch("/jobs", {
     method: "POST",
     headers,
     body,
   });
+
+  if (!upstream.ok && chargedUserId && chargeRef) {
+    await creditWallet(
+      chargedUserId,
+      CREDIT_RULES.detectorCost,
+      "refund",
+      `refund:${chargeRef}`,
+      "Detector upstream error refund"
+    ).catch(() => {});
+  }
 
   return new Response(await upstream.text(), {
     status: upstream.status,

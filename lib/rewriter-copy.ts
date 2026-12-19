@@ -143,6 +143,8 @@ export const rewriterCopy = {
       too_short: "稿件太短（{words} 字），請至少 {min} 字。",
       too_long: "稿件有 {words} 字，測試期間上限為 {max} 字。請分段上傳。",
       job_not_found: "找不到這個工作，請重新提交。",
+      auth_required: "請先到「點數儲值」頁面登入帳戶（註冊即送免費點數）。",
+      insufficient_credits: "點數不足，請先到「點數儲值」頁面充值或使用兌換碼。",
       rewrite_failed: "處理時出錯，請稍後再試。",
       generic: "未能完成處理，請稍後再試。",
     },
@@ -292,6 +294,8 @@ export const rewriterCopy = {
       too_long:
         "The draft has {words} words. The test limit is {max}. Please upload it in parts.",
       job_not_found: "This job could not be found. Please submit it again.",
+      auth_required: "Please sign in on the Credits page first (free welcome credits included).",
+      insufficient_credits: "Not enough credits. Please top up or redeem a code on the Credits page.",
       rewrite_failed: "Something went wrong while processing. Please try again.",
       generic: "Processing could not be completed. Please try again.",
     },

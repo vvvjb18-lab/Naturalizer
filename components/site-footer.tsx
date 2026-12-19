@@ -20,8 +20,8 @@ export function SiteFooter() {
   const links = [
     { href: "/rewriter", label: rewriterCopy[locale].nav },
     { href: "/detector", label: detectorCopy[locale].nav },
+    { href: "/billing", label: locale === "zh" ? "點數儲值" : "Credits" },
     { href: "/#services", label: copy.footer.services },
-    { href: "/#about", label: copy.footer.about },
     { href: "/#pricing", label: copy.footer.pricing },
     { href: "/#faq", label: copy.footer.faq },
   ];
