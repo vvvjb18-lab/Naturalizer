@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, ChevronRight } from "lucide-react";
 
 import { DetectScanIcon, RewriteSparkIcon } from "@/components/brand-icons";
 import { useSite } from "@/components/providers";
@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/button";
  * and macOS-style Before/After showcase card.
  */
 export function Hero() {
-  const { copy } = useSite();
+  const { copy, locale } = useSite();
+  const zh = locale === "zh";
 
   return (
     <section className="relative overflow-hidden border-b border-border/60 bg-background">
@@ -54,7 +55,23 @@ export function Hero() {
           </Button>
         </div>
 
-        <p className="mt-4 text-xs text-muted-foreground">{copy.hero.note}</p>
+        <div className="mt-5 flex flex-col items-center gap-2">
+          <Link
+            href="/showcase"
+            className="group inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            <span>
+              {zh
+                ? "觀看真實 Turnitin 實測與五階段引擎互動演示"
+                : "Explore live Turnitin benchmarks & 5-stage engine demo"}
+            </span>
+            <ChevronRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+          <p className="text-xs text-muted-foreground">{copy.hero.note}</p>
+        </div>
 
         {/* macOS-inspired Before/After showcase card */}
         <div className="mx-auto mt-14 max-w-3xl overflow-hidden rounded-2xl border border-border/85 bg-card text-left shadow-[0_2px_6px_rgba(15,23,42,0.05),0_20px_48px_-20px_rgba(15,23,42,0.14)] dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_56px_-20px_rgba(0,0,0,0.75)]">
@@ -94,13 +111,22 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/70 bg-muted/25 px-5 py-3 text-xs text-muted-foreground dark:border-white/[0.06] dark:bg-white/[0.015]">
-            {copy.hero.checks.map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                {item}
-              </span>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/70 bg-muted/25 px-5 py-3 text-xs text-muted-foreground dark:border-white/[0.06] dark:bg-white/[0.015]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              {copy.hero.checks.map((item) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {item}
+                </span>
+              ))}
+            </div>
+            <Link
+              href="/showcase"
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            >
+              {zh ? "互動對比與實測報告" : "Interactive proof"}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>
