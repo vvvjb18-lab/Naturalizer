@@ -382,7 +382,7 @@ export function DetectorResultPanel({
                 <span className="text-muted-foreground">
                   {selectedSent.band === "high"
                     ? zh
-                      ? "建議優先手搓改寫：更換主語、拆短句型或加入具體案例。"
+                      ? "建議優先自行修改：更換主語、拆短句型或加入具體案例。"
                       : "Priority manual edit: vary syntax, change subject, or add a concrete example."
                     : selectedSent.band === "borderline"
                       ? zh
@@ -442,9 +442,9 @@ export function DetectorResultPanel({
                         className={cn(
                           "mr-1 inline cursor-pointer rounded px-0.5 py-0.5 transition-colors",
                           s.band === "high"
-                            ? "bg-rose-500/18 decoration-rose-500/70 underline-offset-4 hover:bg-rose-500/28 dark:bg-rose-500/25"
+                            ? "bg-rose-500/20 text-foreground underline decoration-rose-500/60 decoration-2 underline-offset-4 hover:bg-rose-500/30 dark:bg-rose-500/25"
                             : s.band === "borderline"
-                              ? "bg-amber-400/20 hover:bg-amber-400/35 dark:bg-amber-500/25"
+                              ? "bg-amber-400/25 text-foreground hover:bg-amber-400/35 dark:bg-amber-500/25"
                               : "hover:bg-muted",
                           isSelected && "ring-2 ring-primary/60"
                         )}

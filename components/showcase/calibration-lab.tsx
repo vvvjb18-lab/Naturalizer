@@ -168,9 +168,9 @@ export function CalibrationLab() {
                     const isSelected = selectedSent === idx;
                     const tone =
                       s.band === "high"
-                        ? "bg-rose-500/18 hover:bg-rose-500/25"
+                        ? "bg-rose-500/20 hover:bg-rose-500/30"
                         : s.band === "mid"
-                          ? "bg-amber-500/18 hover:bg-amber-500/25"
+                          ? "bg-amber-500/20 hover:bg-amber-500/30"
                           : "hover:bg-emerald-500/10";
                     return (
                       <button
