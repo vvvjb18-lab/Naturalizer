@@ -61,13 +61,13 @@ export function DetectorPromo() {
           </span>
           <h2 className="mt-4 text-balance text-3xl font-semibold leading-[1.14] tracking-[-0.028em] text-foreground sm:text-4xl">
             {zh
-              ? "提交論文前，先用 15 秒辨識高風險句子。"
-              : "Check which sentences look risky in 15 seconds, before you submit."}
+              ? "交稿前 15 秒，找出高風險句子。"
+              : "Spot risky sentences in 15 seconds."}
           </h2>
           <p className="mt-4 text-balance text-base leading-relaxed text-muted-foreground">
             {zh
-              ? "本工具不會冒充官方報告，亦不使用第三方 Turnitin 帳號查詢。提交至學校系統前，可在 15 秒內預檢高風險句段，零入庫風險，無須每次花費 HK$45 進行盲查。"
-              : "No impersonation and no third-party Turnitin accounts. Spot risky sentences in 15 seconds with zero repository risk before submitting to your university."}
+              ? "零入庫、不借用第三方 Turnitin 帳號，直接按官方 * (<20%) 規則估算風險。"
+              : "Zero-repo, no third-party Turnitin accounts — calibrated to official * (<20%) rules."}
           </p>
         </div>
 
@@ -80,8 +80,8 @@ export function DetectorPromo() {
               </p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
                 {zh
-                  ? "依據 Turnitin「* (<20%)」規則估算，逐句標示風險來源"
-                  : "Aligned to real Turnitin mechanics, sentence by sentence"}
+                  ? "依據 Turnitin 規則，逐句標示風險"
+                  : "Sentence-level Turnitin risk bands"}
               </h3>
 
               <ul className="mt-6 space-y-5">
@@ -126,8 +126,8 @@ export function DetectorPromo() {
               </p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
                 {zh
-                  ? "分工清晰：學校系統負責最終評核，本工具負責提交前排查"
-                  : "Different roles: final grading gate vs. pre-check"}
+                  ? "學校負責評核，我們負責提交前預檢"
+                  : "Grading gate vs. pre-submission check"}
               </h3>
 
               <div className="mt-5 space-y-3.5">

@@ -27,14 +27,14 @@ const zh = {
     skip: "跳至主要內容 / Skip to content",
   },
   hero: {
-    badge: "零入庫 Turnitin 風險預檢 · 全自動英文論文改寫",
-    titleA: "提交論文前先辨識高風險句，",
-    titleB: "精準降低風險，保留原意與排版。",
+    badge: "零入庫風險預檢 · 全自動英文改寫",
+    titleA: "精準降低 AI 風險，",
+    titleB: "保留原意與排版。",
     description:
-      "逐句高亮標示高風險段落，方便你自行修改，亦可一鍵啟動全自動改寫。數字、APA 引用與 Word 排版自動鎖定，未達 <20% 目標自動退回點數。",
+      "逐句標示高風險段落，一鍵自動改寫。鎖定數字與引用，未達標自動退點。",
     primary: "開始風險預檢",
-    secondary: "啟動自動改寫",
-    note: "不按字數計費 · 1 點逐句高亮預檢 · 5 點全篇自動改寫 · HK$38 / HK$68 / HK$128 一次買斷",
+    secondary: "自動改寫",
+    note: "不按字數計費 · 1 點預檢 · 5 點改寫 · 一次買斷",
     previewLabel: "自動改寫示例",
     previewMeta: "僅改高風險段 · 數字引用鎖定",
     beforeLabel: "改寫前",
@@ -47,53 +47,51 @@ const zh = {
   },
   features: {
     eyebrow: "核心功能",
-    title: "僅調整高風險段落，維持原稿結構完整。",
-    description:
-      "全自動處理流程：先評分、再改寫高風險段，最後由另一組模型獨立複查。",
+    title: "只改風險段，原稿不走樣。",
+    description: "評分、改寫、獨立複查，全程自動。",
     items: [
       {
-        title: "僅改高風險段落",
-        description: "安全段落原封不動，僅針對高風險句生成新版本。",
+        title: "僅改高風險段",
+        description: "安全段落不動，專注處理高風險句。",
       },
       {
-        title: "鎖定數據與引用",
-        description: "逐項核對數字及 APA 引用，如有任何偏差即自動退回原文。",
+        title: "鎖定數據引用",
+        description: "核對數字與 APA 引用，有異即退回。",
       },
       {
         title: "獨立模型複查",
-        description: "由另一組模型進行二次驗證，同步校正文法並防止風險回升。",
+        description: "另一組模型二次驗證，防風險回升。",
       },
       {
-        title: "15 秒風險預檢",
-        description: "10–30 秒估算 Turnitin 風險區間，零入庫，處理完畢自動刪除。",
+        title: "15 秒快速預檢",
+        description: "估算風險區間，零入庫、自動刪除。",
       },
     ],
   },
   process: {
     eyebrow: "運作流程",
-    title: "上載，稍候數分鐘，下載成品。",
-    description: "改寫與預檢可獨立使用，無須綁定月費，即買即用。",
+    title: "上載、處理、下載。",
+    description: "獨立運作，即買即用，不綁月費。",
     steps: [
       {
         title: "上載稿件",
-        description: "支援 DOCX / TXT（改寫上限 1,200 字），預檢額外支援 PDF。",
+        description: "支援 DOCX / TXT，預檢另支援 PDF。",
       },
       {
-        title: "自動改寫與核對",
-        description: "僅修改高風險段落、校正文法，再逐項核對數字與引用。",
+        title: "自動改寫核對",
+        description: "修改高風險段，核對數字與引用。",
       },
       {
-        title: "下載原排版檔案",
-        description: "檢視前後風險對比報告，一鍵下載 Word 成品。",
+        title: "下載成品",
+        description: "附前後對比，保留 Word 原排版。",
       },
     ],
-    note: "所有點數包均為一次買斷，有效期 180 日，絕不自動續費。",
+    note: "一次買斷，180 日有效，絕不自動續費。",
   },
   pricing: {
     eyebrow: "定價方案",
-    title: "價格較坊間單次代查更低，一次買斷不續費。",
-    description:
-      "全部方案以港幣一次買斷，有效期 180 日，絕不自動續費。購買點數後即可使用，無任何月費綁定。",
+    title: "平過單次代查，買斷不續費。",
+    description: "港幣一次買斷，180 日有效，無月費綁定。",
     testBanner: "一次買斷不自動續費 · 註冊送 1 點，.edu.hk 電郵認證再送 2 點（共 3 點）",
     testPriceTag: "一次買斷",
     plans: {
