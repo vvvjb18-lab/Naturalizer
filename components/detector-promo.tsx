@@ -61,8 +61,8 @@ export function DetectorPromo() {
           </span>
           <h2 className="mt-4 text-balance text-3xl font-semibold leading-[1.14] tracking-[-0.028em] text-foreground sm:text-4xl">
             {zh
-              ? "我哋唔係學校部 Turnitin，係你交 Paper 前嘅預檢工具。"
-              : "We are not official Turnitin — we are your pre-submission check."}
+              ? "交 Paper 上學校系統之前，先用 15 秒睇清邊句高風險。"
+              : "Check which sentences look risky in 15 seconds, before you submit."}
           </h2>
           <p className="mt-4 text-balance text-base leading-relaxed text-muted-foreground">
             {zh
