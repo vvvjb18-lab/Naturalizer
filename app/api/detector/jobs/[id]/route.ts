@@ -1,6 +1,9 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { isBillingEnforced } from "@/lib/billing/packs";
+import { getCurrentUser } from "@/lib/billing/session";
+import { getUserProfile } from "@/lib/billing/store";
 import { detectorFetch, forwardJsonHeaders } from "@/lib/detector-server";
 import type { DetectorJob, DetectorSentence } from "@/lib/detector";
 
@@ -49,6 +52,15 @@ export async function GET(
     return NextResponse.json({ error: "job_not_found" }, { status: 404 });
   }
 
+  let currentUserId: string | null = null;
+  if (isBillingEnforced()) {
+    const user = getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "auth_required" }, { status: 401 });
+    }
+    currentUserId = user.id;
+  }
+
   const upstream = await detectorFetch(
     `/jobs/${encodeURIComponent(params.id)}`,
     { method: "GET" }
@@ -63,7 +75,15 @@ export async function GET(
   }
 
   const teaserJobId = cookies().get("nat_teaser_job")?.value;
-  if (teaserJobId && teaserJobId === params.id) {
+  let shouldMask = Boolean(teaserJobId && teaserJobId === params.id);
+  if (!shouldMask && currentUserId) {
+    const profile = await getUserProfile(currentUserId).catch(() => null);
+    if (profile && profile.credits === 0) {
+      shouldMask = true;
+    }
+  }
+
+  if (shouldMask) {
     try {
       const payload = JSON.parse(rawText) as DetectorJob;
       if (payload.status === "done" && payload.result?.sentences?.length) {

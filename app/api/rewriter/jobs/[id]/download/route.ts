@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { isBillingEnforced } from "@/lib/billing/packs";
+import { getCurrentUser } from "@/lib/billing/session";
 import { detectorFetch } from "@/lib/detector-server";
 
 export const runtime = "nodejs";
@@ -15,6 +17,10 @@ export async function GET(
 ) {
   if (!JOB_ID.test(params.id)) {
     return NextResponse.json({ error: "job_not_found" }, { status: 404 });
+  }
+
+  if (isBillingEnforced() && !getCurrentUser()) {
+    return NextResponse.json({ error: "auth_required" }, { status: 401 });
   }
 
   const upstream = await detectorFetch(
