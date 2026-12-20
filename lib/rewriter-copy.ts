@@ -9,20 +9,20 @@ export const rewriterCopy = {
   zh: {
     nav: "AI 改寫",
     page: {
-      eyebrow: "自動降 AI 改寫",
+      eyebrow: "全自動降 AI 改寫",
       badge: "一口價 5 點 · 未達標自動退點",
-      title: "上傳論文，自動降低 AI 風險。",
+      title: "上載論文，自動執高風險段落。",
       description:
-        "全自動只改高風險段落，鎖定數字、引用與 Word 排版，附獨立複查對比與未達 <20% 自動退點保障。",
+        "只改高風險段落，數字、APA 引用同 Word 排版自動鎖死。完成後附獨立模型複查對比，未達 <20% 自動退點。",
     },
     form: {
-      title: "上傳稿件",
-      dropTitle: "拖放 Word 檔到這裡",
-      dropSub: "或點擊選擇 · DOCX / TXT · 上限 {words} 字",
-      fileHint: "請放論文本體。參考文獻、標題與表格會原樣保留，不會被改寫。",
+      title: "上載稿件",
+      dropTitle: "拖放 Word 檔入嚟",
+      dropSub: "或者撳嚟揀檔 · DOCX / TXT · 上限 {words} 字",
+      fileHint: "請上載論文本體。Reference、標題同表格會原樣保留，唔會亂改。",
       remove: "移除",
       submit: "開始自動改寫",
-      submitting: "上傳中…",
+      submitting: "上載中…",
       consent:
         "我確認稿件由本人撰寫，並理解結果由軟件自動產生，不保證任何檢測結果。",
       consentLinks: "提交即表示同意",
@@ -32,32 +32,32 @@ export const rewriterCopy = {
       testNote: "一口價 5 點 · 未達標自動退點",
     },
     flow: {
-      title: "自動處理流程",
+      title: "自動處理步驟",
       steps: [
         {
-          title: "檢測原稿",
-          description: "估算整份稿件的 Turnitin 風險，並標出最像 AI 的段落。",
+          title: "先 Check 原稿",
+          description: "估算整份稿嘅 Turnitin 風險，標出最似 AI 嘅段落。",
         },
         {
           title: "只改高風險段落",
           description:
-            "對每個高風險段落生成多個候選，只保留事實完全一致、風險最低的一個。",
+            "為每段生成幾個版本，只揀事實完全一樣、風險最低嗰個。",
         },
         {
-          title: "校正文法與用字",
-          description: "修正標點、拼寫與口語用字，並確認沒有推高風險。",
+          title: "順便執文法同用字",
+          description: "修正標點、串字同口語用字，再確認風險冇升返。",
         },
         {
-          title: "核對與複查",
-          description: "逐項核對數字、引用與排版，再用獨立的模型重新檢測。",
+          title: "核對同獨立複查",
+          description: "逐項對返數字、引用同排版，再用另一組模型重新 Check 一次。",
         },
       ],
-      guardsTitle: "改寫時一律遵守",
+      guardsTitle: "系統一定守住嘅底線",
       guards: [
-        "數字、百分比與 APA 引用逐項核對，任何改動都會退回原文",
-        "標題、表格、參考文獻與 Word 排版原樣保留",
-        "已經安全的稿件不會被改動",
-        "只輸出數據與對比報告，不保存你的論文內容",
+        "數字、百分比同 APA 引用逐項核對，有少少唔同即退返原文",
+        "標題、表格、Reference 同 Word 排版原樣保留",
+        "本身已經安全嘅稿，系統唔會亂改",
+        "只輸出數據同對比報告，唔會保存你篇論文內容",
       ],
     },
     progress: {
