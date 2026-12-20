@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { isBillingEnforced } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
-import { getUserProfile } from "@/lib/billing/store";
+import { getUserProfile, updateUserJob } from "@/lib/billing/store";
 import { detectorFetch, forwardJsonHeaders } from "@/lib/detector-server";
 import type { DetectorJob, DetectorSentence } from "@/lib/detector";
 import { userOwnsJob } from "@/lib/security/job-ownership";
@@ -76,6 +76,28 @@ export async function GET(
       status: upstream.status,
       headers: forwardJsonHeaders(upstream),
     });
+  }
+
+  if (currentUserId) {
+    try {
+      const parsed = JSON.parse(rawText) as DetectorJob;
+      if (parsed.status === "done") {
+        updateUserJob({
+          userId: currentUserId,
+          jobId: params.id,
+          status: "done",
+          scoreLt20: parsed.result?.p_turnitin_lt20 ?? null,
+        }).catch(() => {});
+      } else if (parsed.status === "error") {
+        updateUserJob({
+          userId: currentUserId,
+          jobId: params.id,
+          status: "error",
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
   }
 
   const teaserJobId = cookies().get("nat_teaser_job")?.value;

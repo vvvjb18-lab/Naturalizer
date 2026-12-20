@@ -373,6 +373,114 @@ export function AccountClient() {
           </div>
         </Card>
 
+        {/* Past Detector & Rewriter Jobs History */}
+        <Card className="overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-4 dark:border-white/[0.06]">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">
+                {zh ? "過往任務紀錄" : "Past Jobs History"}
+              </h2>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {zh
+                  ? "僅記錄任務狀態與風險分數，不保存論文原文內容"
+                  : "Tracks job status & scores only — never stores essay text"}
+              </p>
+            </div>
+            <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+              {(user.jobs ?? []).length}
+            </span>
+          </div>
+
+          {!user.jobs || user.jobs.length === 0 ? (
+            <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+              {zh
+                ? "尚無預檢或改寫任務紀錄。"
+                : "No pre-screen or rewrite jobs yet."}
+            </p>
+          ) : (
+            <div className="divide-y divide-border/70 text-xs dark:divide-white/[0.06]">
+              {user.jobs.map((job) => (
+                <div
+                  key={job.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                          job.kind === "rewriter"
+                            ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300"
+                            : "bg-primary/12 text-primary"
+                        )}
+                      >
+                        {job.kind === "rewriter"
+                          ? zh
+                            ? "自動改寫"
+                            : "Rewriter"
+                          : zh
+                            ? "AI 預檢"
+                            : "Pre-screen"}
+                      </span>
+                      <span className="truncate font-medium text-foreground">
+                        {job.title || job.jobId}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {new Date(job.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    {typeof job.scoreLt20 === "number" ? (
+                      <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-foreground">
+                        &lt;20%: {(job.scoreLt20 * 100).toFixed(0)}%
+                      </span>
+                    ) : null}
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                        job.status === "done"
+                          ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                          : job.status === "error"
+                            ? "bg-rose-500/12 text-rose-700 dark:text-rose-300"
+                            : "bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                      )}
+                    >
+                      {job.status === "done"
+                        ? zh
+                          ? "已完成"
+                          : "Done"
+                        : job.status === "error"
+                          ? zh
+                            ? "失敗已退點"
+                            : "Failed (Refunded)"
+                          : zh
+                            ? "處理中"
+                            : "Running"}
+                    </span>
+                    {job.kind === "rewriter" && job.status === "done" ? (
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="h-7 rounded-full px-3 text-[11px]"
+                      >
+                        <a
+                          href={`/api/rewriter/jobs/${encodeURIComponent(job.jobId)}/download`}
+                        >
+                          <Download className="h-3 w-3" />
+                          {zh ? "下載" : "Download"}
+                        </a>
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
         {/* Full Credit Ledger with Filters & CSV Export */}
         <Card className="overflow-hidden shadow-none">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">

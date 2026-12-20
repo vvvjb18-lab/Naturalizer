@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { CREDIT_RULES, isBillingEnforced } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
-import { creditWallet } from "@/lib/billing/store";
+import { creditWallet, updateUserJob } from "@/lib/billing/store";
 import { detectorFetch, forwardJsonHeaders } from "@/lib/detector-server";
 import type { RewriterJob } from "@/lib/rewriter";
 import { userOwnsJob } from "@/lib/security/job-ownership";
@@ -51,6 +51,11 @@ export async function GET(
     };
 
     if (user && payload.status === "error") {
+      updateUserJob({
+        userId: user.id,
+        jobId: params.id,
+        status: "error",
+      }).catch(() => {});
       await creditWallet(
         user.id,
         CREDIT_RULES.rewriterFullRefund,
@@ -62,6 +67,15 @@ export async function GET(
       return NextResponse.json(payload, {
         headers: { "cache-control": "no-store" },
       });
+    }
+
+    if (user && payload.status === "done" && payload.result) {
+      updateUserJob({
+        userId: user.id,
+        jobId: params.id,
+        status: "done",
+        scoreLt20: payload.result.after?.p_turnitin_lt20 ?? null,
+      }).catch(() => {});
     }
 
     if (

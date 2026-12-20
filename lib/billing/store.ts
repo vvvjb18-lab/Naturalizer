@@ -42,6 +42,16 @@ export interface LedgerEntry {
   createdAt: string;
 }
 
+export interface UserJobRecord {
+  id: string;
+  jobId: string;
+  kind: "detector" | "rewriter";
+  title: string;
+  status: "running" | "done" | "error";
+  scoreLt20: number | null;
+  createdAt: string;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -53,6 +63,7 @@ export interface UserProfile {
   referralCount: number;
   createdAt: string;
   ledger: LedgerEntry[];
+  jobs: UserJobRecord[];
 }
 
 function makeReferralCode(): string {
@@ -369,19 +380,26 @@ export async function getUserProfile(
 
   if (error || !user) return null;
 
-  const [{ data: ledgerRows }, { count: referralCount }] = await Promise.all([
-    client
-      .from("credit_ledger")
-      .select("id, delta, balance_after, kind, note, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50),
-    client
-      .from("user_accounts")
-      .select("id", { count: "exact", head: true })
-      .eq("referred_by", userId)
-      .eq("referral_rewarded", true),
-  ]);
+  const [{ data: ledgerRows }, { count: referralCount }, { data: jobRows }] =
+    await Promise.all([
+      client
+        .from("credit_ledger")
+        .select("id, delta, balance_after, kind, note, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      client
+        .from("user_accounts")
+        .select("id", { count: "exact", head: true })
+        .eq("referred_by", userId)
+        .eq("referral_rewarded", true),
+      client
+        .from("user_jobs")
+        .select("id, job_id, kind, title, status, score_lt20, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(25),
+    ]);
 
   const teaserUsed = Number(user.free_teaser_used ?? 0);
 
@@ -403,7 +421,63 @@ export async function getUserProfile(
       note: String(row.note ?? ""),
       createdAt: String(row.created_at),
     })),
+    jobs: (jobRows ?? []).map((row) => ({
+      id: String(row.id),
+      jobId: String(row.job_id),
+      kind: row.kind === "rewriter" ? "rewriter" : "detector",
+      title: String(row.title ?? ""),
+      status:
+        row.status === "done"
+          ? "done"
+          : row.status === "error"
+            ? "error"
+            : "running",
+      scoreLt20:
+        row.score_lt20 === null || row.score_lt20 === undefined
+          ? null
+          : Number(row.score_lt20),
+      createdAt: String(row.created_at),
+    })),
   };
+}
+
+export async function recordUserJob(input: {
+  userId: string;
+  jobId: string;
+  kind: "detector" | "rewriter";
+  title: string;
+}) {
+  if (!isBillingStoreConfigured()) return;
+  const client = db();
+  await client.from("user_jobs").upsert(
+    {
+      user_id: input.userId,
+      job_id: input.jobId,
+      kind: input.kind,
+      title: input.title.slice(0, 120),
+      status: "running",
+    },
+    { onConflict: "user_id,job_id" }
+  );
+}
+
+export async function updateUserJob(input: {
+  userId: string;
+  jobId: string;
+  status: "done" | "error";
+  scoreLt20?: number | null;
+}) {
+  if (!isBillingStoreConfigured()) return;
+  const client = db();
+  await client
+    .from("user_jobs")
+    .update({
+      status: input.status,
+      score_lt20: input.scoreLt20 ?? null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", input.userId)
+    .eq("job_id", input.jobId);
 }
 
 /**

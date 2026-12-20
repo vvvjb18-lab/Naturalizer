@@ -7,6 +7,7 @@ import {
   consumeFreeTeaserCheck,
   creditWallet,
   debitWallet,
+  recordUserJob,
   refundFreeTeaserCheck,
 } from "@/lib/billing/store";
 import {
@@ -125,6 +126,15 @@ export async function POST(request: Request) {
       if (parsed.job_id) {
         const ownedCookie = buildOwnedJobsCookie(chargedUserId, parsed.job_id);
         if (ownedCookie) res.cookies.set(ownedCookie);
+        const rawTitle = filename
+          ? decodeURIComponent(filename)
+          : "Pasted academic text";
+        recordUserJob({
+          userId: chargedUserId,
+          jobId: parsed.job_id,
+          kind: "detector",
+          title: rawTitle,
+        }).catch(() => {});
         if (usedTeaser) {
           res.cookies.set({
             name: "nat_teaser_job",

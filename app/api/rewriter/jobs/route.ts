@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { CREDIT_RULES, isBillingEnforced } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
-import { creditWallet, debitWallet } from "@/lib/billing/store";
+import { creditWallet, debitWallet, recordUserJob } from "@/lib/billing/store";
 import { detectorApiConfig, detectorFetch } from "@/lib/detector-server";
 import { REWRITER_MAX_BYTES } from "@/lib/rewriter";
 import { buildOwnedJobsCookie } from "@/lib/security/job-ownership";
@@ -105,6 +105,12 @@ export async function POST(request: Request) {
       if (parsed.job_id) {
         const ownedCookie = buildOwnedJobsCookie(chargedUserId, parsed.job_id);
         if (ownedCookie) res.cookies.set(ownedCookie);
+        recordUserJob({
+          userId: chargedUserId,
+          jobId: parsed.job_id,
+          kind: "rewriter",
+          title: "Automated academic rewrite",
+        }).catch(() => {});
       }
     } catch {
       // ignore
