@@ -335,6 +335,11 @@ const zh = {
     contactLink: "在 WhatsApp 聯絡我們",
     items: [
       {
+        question: "你們的 AI 檢測器是正版 Turnitin 嗎？會不會是山寨或冒充？",
+        answer:
+          "我們絕不冒充正版 Turnitin，也不是 Turnitin 的同級官方報告。我們的定位是「交稿前校準雷達」：模型針對正品 Turnitin 真實 AI 報告與官方 * (<20%) 隱藏規則進行機率校準，讓你用約 HK$4–5、零入庫的方式，在交上學校系統前先找出高風險句子（自己手改或再決定是否用自動改寫）。安全時我們甚至會主動叫你不要改寫、直接交稿。",
+      },
+      {
         question: "這是全自動軟件還是人工編輯？",
         answer:
           "全自動軟件處理，由自架模型管線完成，無人工介入亦不提供代寫，因此速度更快、定價低至每篇 HK$9.7 起。",
@@ -769,6 +774,11 @@ const en: Dictionary = {
     contactPrompt: "Still have a question?",
     contactLink: "Message us on WhatsApp",
     items: [
+      {
+        question: "Is your AI detector official Turnitin or a fake clone?",
+        answer:
+          "We never impersonate Turnitin and we are not an official Turnitin report. We are a pre-submission calibration radar: our multi-signal engine is calibrated against real Turnitin AI reports and Turnitin's official * (<20%) threshold rule, letting you spot risky sentences in 15 seconds with zero repository risk (~HK$4–5/scan) before submitting to your university. When your paper is already safe, we actively advise you not to rewrite.",
+      },
       {
         question: "Is this automated software or human editing?",
         answer:

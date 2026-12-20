@@ -12,10 +12,10 @@ export const detectorCopy = {
       note: "PDF / DOCX / TXT · 10–30 秒 · 0 入庫風險",
     },
     page: {
-      eyebrow: "交稿前獨立風險審計 · Turnitin 校準預檢",
-      title: "Turnitin AI 風險校準預檢（零入庫）",
+      eyebrow: "交稿前校準雷達 · 非冒充 Turnitin 官方",
+      title: "對準正品 Turnitin 校準的 AI 風險預檢（零入庫）",
       description:
-        "以真實 Turnitin AI 報告分佈校準的獨立多模型引擎：不經第三方帳號、絕不入庫，10–30 秒估算你的論文在 Turnitin 落入 <20%、0% 與 100% 區間的機率。",
+        "我們不是 Turnitin，而是針對真實 Turnitin AI 報告與官方 * (<20%) 規則校準的獨立預測引擎：絕不入庫、15 秒輸出三區間機率與逐句高亮，安全時主動叫你直接交稿。",
       privacy:
         "全流程於獨立伺服器即時運算，完成後立即清除暫存檔；絕不送入 Turnitin 資料庫，亦不寫入本站資料庫。",
       privacyShort: "0 入庫 · 完成即刪",
@@ -124,10 +124,10 @@ export const detectorCopy = {
       note: "PDF / DOCX / TXT · 10–30s · Zero repository risk",
     },
     page: {
-      eyebrow: "Pre-Submission Risk Audit · Turnitin-Calibrated",
-      title: "Turnitin AI Risk Pre-Screen (Zero Repository)",
+      eyebrow: "Pre-Submission Radar · Not an Official Turnitin Clone",
+      title: "Turnitin-Calibrated AI Risk Pre-screen (Zero-Repo)",
       description:
-        "Independent multi-model engine calibrated against real Turnitin AI distributions: zero repository uploads, estimating your paper's Turnitin <20%, 0%, and 100% probabilities in 10–30s.",
+        "We are not Turnitin — we are an independent pre-submission radar calibrated to real Turnitin AI reports and its * (<20%) rule. Zero repository risk, 15s sentence highlights, and honest advice not to rewrite when safe.",
       privacy:
         "Processed strictly on our independent server and deleted immediately after scoring — never submitted to Turnitin or any database.",
       privacyShort: "Zero repo · Auto-deleted",
