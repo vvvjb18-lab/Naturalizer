@@ -4,36 +4,36 @@ export const detectorCopy = {
   zh: {
     nav: "AI 檢測",
     promo: {
-      eyebrow: "交稿前獨立預檢",
-      title: "交 Paper 前先 Check 邊句高風險，零入庫。",
+      eyebrow: "提交前獨立預檢",
+      title: "提交論文前先辨識高風險句子，零入庫。",
       description:
-        "唔經第三方 Turnitin 帳號、唔入庫。10–30 秒估算 Turnitin <20%、0% 同 100% 區間機率；1 點一次，開戶即送免費點數。",
-      cta: "Check Turnitin 風險",
+        "不經第三方 Turnitin 帳號，亦不存檔入庫。10–30 秒內估算 Turnitin <20%、0% 及 100% 區間機率；每次 1 點，註冊即送免費點數。",
+      cta: "預檢 Turnitin 風險",
       note: "PDF / DOCX / TXT · 10–30 秒 · 零入庫",
     },
     page: {
-      eyebrow: "交稿前獨立預檢 · 唔係官方 Turnitin",
-      title: "對照 Turnitin 規則估算嘅 AI 風險預檢（零入庫）",
+      eyebrow: "提交前獨立預檢 · 非官方 Turnitin",
+      title: "依據 Turnitin 規則估算的 AI 風險預檢（零入庫）",
       description:
-        "交上學校系統前先睇一次模擬結果：15 秒出齊三區間機率同逐句高亮，零入庫。如果份稿已經安全，會直接叫你放心交。",
+        "正式提交至學校系統前，先查閱模擬評估：15 秒內列出三個風險區間機率及逐句高亮，零入庫風險。如稿件已屬安全區間，報告會直接建議無須改寫。",
       privacy:
-        "全程喺獨立伺服器即時處理，完成即刪暫存檔；唔會送入 Turnitin，亦唔會存落資料庫。",
-      privacyShort: "零入庫 · 算完即刪",
+        "全程於獨立伺服器即時處理，完成後自動刪除暫存檔案；絕不送交 Turnitin，亦不寫入資料庫。",
+      privacyShort: "零入庫 · 處理完畢自動刪除",
       serviceNote:
-        "睇到高風險段落？可以直接駁去自動改寫，只改高風險位，鎖死數字、APA 引用同原排版。",
+        "如檢出高風險段落，可銜接至自動改寫服務，僅調整高風險句段，同時鎖定數字、APA 引用與原排版。",
       serviceCta: "前往自動改寫",
       pillars: [
         {
-          title: "零入庫，唔怕撞返自己",
-          body: "唔借第三方 Turnitin 帳號、唔存檔，唔使驚交功課前自查反而變 100% 抄襲。",
+          title: "零入庫，避免自查重複",
+          body: "不借用第三方 Turnitin 帳號，亦不保存檔案，避免提交前自檢導致重複率異常。",
         },
         {
-          title: "按 <20% 真實規則估算",
-          body: "對照 Turnitin <20% (*) 安全門檻同真實人類論文報告調整，減少誤報同漏報。",
+          title: "依據 <20% 判定規則估算",
+          body: "對照 Turnitin <20% (*) 低風險門檻及真實學術報告分佈校準，降低誤報與漏報。",
         },
         {
-          title: "睇清整體同每句風險",
-          body: "同時列出三區間機率同逐句高亮，邊句安全、邊句邊界、邊句高危一眼睇晒。",
+          title: "同步呈現整體與句級風險",
+          body: "同時提供三區間機率及逐句高亮標示，安全、邊界及高風險句段一目了然。",
         },
       ],
     },
@@ -54,7 +54,7 @@ export const detectorCopy = {
       unsupported: "只支援 PDF、DOCX、TXT",
       remove: "移除",
       statusIdle: "等待輸入",
-      statusQueued: "排緊隊，準備緊幫你 Check…",
+      statusQueued: "正在排隊，準備進行風險預檢…",
       statusRunning: "分析中",
       statusDone: "完成",
       statusError: "未能完成",
@@ -64,13 +64,13 @@ export const detectorCopy = {
       title: "Turnitin 風險審計報告",
       verdictLow: "低風險（偏向 <20%）",
       verdictLowText:
-        "估算落入 Turnitin <20% 安全區嘅機率 ≥ 50%，寫法自然，唔使特登改寫。",
+        "估算落入 Turnitin <20% 安全區的機率達 50% 或以上，行文自然，無須刻意改寫。",
       verdictHigh: "高風險（偏向 100%）",
       verdictHighText:
-        "偵測到明顯嘅機械生成特徵，交稿前建議優先改寫高風險段落。",
+        "偵測到明顯的機械生成特徵，建議在提交前優先改寫高風險段落。",
       verdictMid: "中度風險（20–99% 警戒區）",
       verdictMidText:
-        "有幾段帶有比較明顯嘅 AI 句式，建議先處理高亮嘅句子，拉開安全距離。",
+        "部分段落帶有較明顯的 AI 句式特徵，建議先調整高亮句子，以拉開安全距離。",
       zero: "Turnitin 0%",
       zeroSub: "極低痕跡",
       zeroDesc: "估算 Turnitin 報告 = 0% 的機率",
