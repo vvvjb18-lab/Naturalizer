@@ -218,13 +218,27 @@ export function canonicalizeEmail(email: string): string {
 }
 
 export function extractClientIp(request: Request): string | null {
-  const xff = request.headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first.slice(0, 64);
-  }
+  const vercelIp = request.headers
+    .get("x-vercel-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  if (vercelIp) return vercelIp.slice(0, 64);
+
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp.slice(0, 64);
+
   const realIp = request.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp.slice(0, 64);
+
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const chosen = parts[parts.length - 1];
+    if (chosen) return chosen.slice(0, 64);
+  }
   return null;
 }
 

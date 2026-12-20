@@ -61,11 +61,11 @@ interface SavedDetectorState {
 
 function readSavedDetector(): SavedDetectorState | null {
   try {
-    const raw = window.localStorage.getItem(DETECTOR_JOB_KEY);
+    const raw = window.sessionStorage.getItem(DETECTOR_JOB_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedDetectorState;
     if (!parsed?.jobId || Date.now() - (parsed.savedAt || 0) > DETECTOR_JOB_TTL_MS) {
-      window.localStorage.removeItem(DETECTOR_JOB_KEY);
+      window.sessionStorage.removeItem(DETECTOR_JOB_KEY);
       return null;
     }
     return parsed;
@@ -77,9 +77,9 @@ function readSavedDetector(): SavedDetectorState | null {
 function writeSavedDetector(state: SavedDetectorState | null) {
   try {
     if (!state) {
-      window.localStorage.removeItem(DETECTOR_JOB_KEY);
+      window.sessionStorage.removeItem(DETECTOR_JOB_KEY);
     } else {
-      window.localStorage.setItem(DETECTOR_JOB_KEY, JSON.stringify(state));
+      window.sessionStorage.setItem(DETECTOR_JOB_KEY, JSON.stringify(state));
     }
   } catch {
     // ignore storage quota errors

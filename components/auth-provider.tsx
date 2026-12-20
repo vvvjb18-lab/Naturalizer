@@ -55,6 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    try {
+      window.sessionStorage.removeItem("nat_detector_job_v1");
+      window.sessionStorage.removeItem("nat_detector_draft_v1");
+      window.localStorage.removeItem("nat_detector_job_v1");
+      window.localStorage.removeItem("nat_rewriter_state_v1");
+    } catch {
+      // ignore storage errors
+    }
     setUser(null);
     await refreshUser();
   }, [refreshUser]);

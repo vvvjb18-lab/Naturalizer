@@ -512,41 +512,28 @@ export async function redeemPromoCode(input: {
   if (!code) throw new Error("invalid_code");
 
   const client = db();
-  const { data: promo } = await client
-    .from("redeem_codes")
-    .select("code, credits, max_uses, used_count, expires_at, note")
-    .eq("code", code)
-    .maybeSingle();
+  const { data, error } = await client.rpc("redeem_promo_code", {
+    p_user_id: input.userId,
+    p_code: code,
+  });
 
-  if (!promo) throw new Error("code_not_found");
-  if (promo.expires_at && new Date(promo.expires_at) < new Date()) {
-    throw new Error("code_expired");
-  }
-  if (Number(promo.used_count) >= Number(promo.max_uses)) {
-    throw new Error("code_exhausted");
+  if (error) {
+    throw new Error(error.message || "redeem_failed");
   }
 
-  const { error: useErr } = await client
-    .from("redeem_code_uses")
-    .insert({ code, user_id: input.userId });
+  const row = (Array.isArray(data) ? data[0] : data) as {
+    ok?: boolean;
+    error_code?: string | null;
+    credits?: number;
+    balance?: number;
+  } | null;
 
-  if (useErr) {
-    throw new Error("code_already_used");
+  if (!row?.ok) {
+    throw new Error(row?.error_code || "redeem_failed");
   }
 
-  await client
-    .from("redeem_codes")
-    .update({ used_count: Number(promo.used_count) + 1 })
-    .eq("code", code);
-
-  const credits = Number(promo.credits);
-  const res = await creditWallet(
-    input.userId,
-    credits,
-    "redeem_code",
-    `redeem:${code}:${input.userId}`,
-    promo.note ? `Code ${code} (${promo.note})` : `Code ${code}`
-  );
+  const credits = Number(row.credits ?? 0);
+  const balance = Number(row.balance ?? 0);
 
   // Mark as purchased & trigger referral if code grants >= 5 credits (paid pack)
   if (credits >= 5) {
@@ -557,7 +544,7 @@ export async function redeemPromoCode(input: {
     await triggerReferralRewardIfEligible(input.userId);
   }
 
-  return { credits, balance: res.balance };
+  return { credits, balance };
 }
 
 export async function createRedeemCode(input: {

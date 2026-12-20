@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/billing/session";
 import { getUserProfile } from "@/lib/billing/store";
 import { detectorFetch, forwardJsonHeaders } from "@/lib/detector-server";
 import type { DetectorJob, DetectorSentence } from "@/lib/detector";
+import { userOwnsJob } from "@/lib/security/job-ownership";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,6 +58,9 @@ export async function GET(
     const user = getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "auth_required" }, { status: 401 });
+    }
+    if (!userOwnsJob(user.id, params.id)) {
+      return NextResponse.json({ error: "job_not_found" }, { status: 404 });
     }
     currentUserId = user.id;
   }

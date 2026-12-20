@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/billing/session";
 import { creditWallet } from "@/lib/billing/store";
 import { detectorFetch, forwardJsonHeaders } from "@/lib/detector-server";
 import type { RewriterJob } from "@/lib/rewriter";
+import { userOwnsJob } from "@/lib/security/job-ownership";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,13 +21,24 @@ export async function GET(
     return NextResponse.json({ error: "job_not_found" }, { status: 404 });
   }
 
+  const enforced = isBillingEnforced();
+  const user = enforced ? getCurrentUser() : null;
+  if (enforced) {
+    if (!user) {
+      return NextResponse.json({ error: "auth_required" }, { status: 401 });
+    }
+    if (!userOwnsJob(user.id, params.id)) {
+      return NextResponse.json({ error: "job_not_found" }, { status: 404 });
+    }
+  }
+
   const upstream = await detectorFetch(
     `/rewrite/jobs/${encodeURIComponent(params.id)}`,
     { method: "GET" }
   );
 
   const rawText = await upstream.text();
-  if (!upstream.ok || !isBillingEnforced()) {
+  if (!upstream.ok || !enforced) {
     return new Response(rawText, {
       status: upstream.status,
       headers: forwardJsonHeaders(upstream),
@@ -37,7 +49,6 @@ export async function GET(
     const payload = JSON.parse(rawText) as RewriterJob & {
       guarantee_refund?: number;
     };
-    const user = getCurrentUser();
 
     if (user && payload.status === "error") {
       await creditWallet(

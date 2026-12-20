@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isBillingEnforced } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
 import { detectorFetch } from "@/lib/detector-server";
+import { userOwnsJob } from "@/lib/security/job-ownership";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,8 +20,14 @@ export async function GET(
     return NextResponse.json({ error: "job_not_found" }, { status: 404 });
   }
 
-  if (isBillingEnforced() && !getCurrentUser()) {
-    return NextResponse.json({ error: "auth_required" }, { status: 401 });
+  if (isBillingEnforced()) {
+    const user = getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "auth_required" }, { status: 401 });
+    }
+    if (!userOwnsJob(user.id, params.id)) {
+      return NextResponse.json({ error: "job_not_found" }, { status: 404 });
+    }
   }
 
   const upstream = await detectorFetch(

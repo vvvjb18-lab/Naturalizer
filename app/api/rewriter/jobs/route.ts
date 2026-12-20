@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/billing/session";
 import { creditWallet, debitWallet } from "@/lib/billing/store";
 import { detectorApiConfig, detectorFetch } from "@/lib/detector-server";
 import { REWRITER_MAX_BYTES } from "@/lib/rewriter";
+import { buildOwnedJobsCookie } from "@/lib/security/job-ownership";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,11 +91,25 @@ export async function POST(request: Request) {
     ).catch(() => {});
   }
 
-  return new Response(text, {
+  const res = new NextResponse(text, {
     status: upstream.status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
     },
   });
+
+  if (upstream.ok && chargedUserId) {
+    try {
+      const parsed = JSON.parse(text) as { job_id?: string };
+      if (parsed.job_id) {
+        const ownedCookie = buildOwnedJobsCookie(chargedUserId, parsed.job_id);
+        if (ownedCookie) res.cookies.set(ownedCookie);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return res;
 }

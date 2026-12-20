@@ -81,6 +81,7 @@ create or replace function public.credit_wallet(
 returns table(applied boolean, balance integer)
 language plpgsql
 security definer
+set search_path = public, pg_temp
 as $$
 declare
   v_balance integer;
@@ -125,6 +126,7 @@ create or replace function public.debit_wallet(
 returns table(ok boolean, balance integer)
 language plpgsql
 security definer
+set search_path = public, pg_temp
 as $$
 declare
   v_balance integer;
@@ -166,3 +168,83 @@ alter table public.user_accounts enable row level security;
 alter table public.credit_ledger enable row level security;
 alter table public.redeem_codes enable row level security;
 alter table public.redeem_code_uses enable row level security;
+
+-- Lock down SECURITY DEFINER wallet RPCs to service_role only
+revoke all on function public.credit_wallet(uuid, integer, text, text, text)
+  from public, anon, authenticated;
+grant execute on function public.credit_wallet(uuid, integer, text, text, text)
+  to service_role;
+
+revoke all on function public.debit_wallet(uuid, integer, text, text, text)
+  from public, anon, authenticated;
+grant execute on function public.debit_wallet(uuid, integer, text, text, text)
+  to service_role;
+
+-- 6. Atomic promo code redemption RPC (prevents concurrent max_uses race)
+create or replace function public.redeem_promo_code(
+  p_user_id uuid,
+  p_code text
+)
+returns table(ok boolean, error_code text, credits integer, balance integer)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_promo record;
+  v_bal integer;
+  v_applied boolean;
+begin
+  select * into v_promo
+    from public.redeem_codes
+   where code = p_code
+   for update;
+
+  if not found then
+    return query select false, 'code_not_found'::text, 0, 0;
+    return;
+  end if;
+
+  if v_promo.expires_at is not null and v_promo.expires_at < now() then
+    return query select false, 'code_expired'::text, 0, 0;
+    return;
+  end if;
+
+  if v_promo.used_count >= v_promo.max_uses then
+    return query select false, 'code_exhausted'::text, 0, 0;
+    return;
+  end if;
+
+  if exists (
+    select 1 from public.redeem_code_uses
+     where code = p_code and user_id = p_user_id
+  ) then
+    return query select false, 'code_already_used'::text, 0, 0;
+    return;
+  end if;
+
+  insert into public.redeem_code_uses (code, user_id)
+  values (p_code, p_user_id);
+
+  update public.redeem_codes
+     set used_count = used_count + 1
+   where code = p_code;
+
+  select c.applied, c.balance
+    into v_applied, v_bal
+    from public.credit_wallet(
+      p_user_id,
+      v_promo.credits,
+      'redeem_code',
+      'redeem:' || p_code || ':' || p_user_id::text,
+      'Redeem code ' || p_code
+    ) as c;
+
+  return query select true, null::text, v_promo.credits, coalesce(v_bal, 0);
+end;
+$$;
+
+revoke all on function public.redeem_promo_code(uuid, text)
+  from public, anon, authenticated;
+grant execute on function public.redeem_promo_code(uuid, text)
+  to service_role;

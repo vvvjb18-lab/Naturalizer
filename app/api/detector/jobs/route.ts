@@ -15,6 +15,7 @@ import {
   forwardJsonHeaders,
 } from "@/lib/detector-server";
 import { DETECTOR_MAX_BYTES } from "@/lib/detector";
+import { buildOwnedJobsCookie } from "@/lib/security/job-ownership";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -118,19 +119,23 @@ export async function POST(request: Request) {
     headers: forwardJsonHeaders(upstream),
   });
 
-  if (upstream.ok && usedTeaser) {
+  if (upstream.ok && chargedUserId) {
     try {
       const parsed = JSON.parse(text) as { job_id?: string };
       if (parsed.job_id) {
-        res.cookies.set({
-          name: "nat_teaser_job",
-          value: parsed.job_id,
-          httpOnly: true,
-          sameSite: "lax",
-          secure: process.env.NODE_ENV === "production",
-          path: "/",
-          maxAge: 3600,
-        });
+        const ownedCookie = buildOwnedJobsCookie(chargedUserId, parsed.job_id);
+        if (ownedCookie) res.cookies.set(ownedCookie);
+        if (usedTeaser) {
+          res.cookies.set({
+            name: "nat_teaser_job",
+            value: parsed.job_id,
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+            path: "/",
+            maxAge: 3600,
+          });
+        }
       }
     } catch {
       // ignore

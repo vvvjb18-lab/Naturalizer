@@ -8,7 +8,10 @@ import { ORDER_STATUS_LABELS } from "@/lib/admin/labels";
 export const dynamic = "force-dynamic";
 
 function csvCell(value: string | number | null | undefined) {
-  const text = value === null || value === undefined ? "" : String(value);
+  let text = value === null || value === undefined ? "" : String(value);
+  if (/^[\s]*[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
   return `"${text.replaceAll('"', '""')}"`;
 }
 
