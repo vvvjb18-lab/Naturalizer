@@ -110,6 +110,11 @@ export function DetectorPromo() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
+              <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Link href="/showcase">
+                  {zh ? "互動實測與報告對照" : "Interactive Proof"}
+                </Link>
+              </Button>
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <PrivacyShieldIcon className="h-3.5 w-3.5" />
                 {zh ? "零入庫 · 處理完畢自動刪除" : "Zero-repo · Auto-deleted"}

@@ -264,20 +264,29 @@ export function SiteShell({
               )}
           </div>
 
-          {/* Utility row: Language, Theme, View Marketing Home */}
+          {/* Utility row: Language, Theme, View Showcase & Marketing Home */}
           <div className="flex items-center justify-between px-0.5">
             <div className="flex items-center gap-1">
               <LanguageToggle />
               <ThemeToggle />
             </div>
-            <Link
-              href="/?home=1"
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              title={zh ? "查看產品官網" : "View landing page"}
-            >
-              <span>{zh ? "官網" : "Site"}</span>
-              <ExternalLink className="h-3 w-3" />
-            </Link>
+            <div className="flex items-center gap-1">
+              <Link
+                href="/showcase"
+                className="rounded-lg px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                title={zh ? "查看互動實測展示" : "View interactive showcase"}
+              >
+                {zh ? "實測" : "Proof"}
+              </Link>
+              <Link
+                href="/?home=1"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                title={zh ? "查看產品官網" : "View landing page"}
+              >
+                <span>{zh ? "官網" : "Site"}</span>
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
 
           {/* User row */}

@@ -72,6 +72,7 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   const links = [
+    { href: "/showcase", label: zh ? "實測展示" : "Showcase" },
     { href: "/detector", label: detectorCopy[locale].nav },
     { href: "/rewriter", label: rewriterCopy[locale].nav },
     { href: "/billing", label: zh ? "點數儲值" : "Credits" },
