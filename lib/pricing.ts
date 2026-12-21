@@ -187,7 +187,7 @@ export interface PricingPlanMeta {
 }
 
 /**
- * Academic-Cycle Hybrid Pricing (HK$48 / HK$78/mo / HK$188 Semester Pass):
+ * Vibe-Coding Hybrid Pricing (HK$28 / HK$58/mo / HK$128):
  * - 1 credit = 1 full highlighted Turnitin AI pre-screen
  * - 5 credits = 1 full-essay automated rewrite (with 1 free same-job deep re-tune)
  */
@@ -195,8 +195,8 @@ export const PRICING_PLANS: readonly PricingPlanMeta[] = [
   {
     id: "single_pack",
     billingMode: "payment",
-    price: 48,
-    credits: 10,
+    price: 28,
+    credits: 8,
     firstTopupBonus: 0,
     featured: false,
     href: "/billing",
@@ -204,7 +204,7 @@ export const PRICING_PLANS: readonly PricingPlanMeta[] = [
   {
     id: "monthly_pro",
     billingMode: "subscription",
-    price: 78,
+    price: 58,
     credits: 30,
     firstTopupBonus: 5,
     featured: false,
@@ -213,9 +213,9 @@ export const PRICING_PLANS: readonly PricingPlanMeta[] = [
   {
     id: "semester_pass",
     billingMode: "payment",
-    price: 188,
-    credits: 90,
-    firstTopupBonus: 10,
+    price: 128,
+    credits: 70,
+    firstTopupBonus: 5,
     featured: true,
     href: "/billing",
   },

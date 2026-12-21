@@ -46,8 +46,8 @@ export function Pricing() {
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {zh
-                ? "低至 HK$1.88／次（坊間 Turnitin 代查約 HK$45）"
-                : "As low as HK$1.88 / check (vs ~HK$45 resellers)"}
+                ? "低至 HK$1.71／次（坊間 Turnitin 代查約 HK$45）"
+                : "As low as HK$1.71 / check (vs ~HK$45 resellers)"}
             </p>
           </div>
           <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-center">

@@ -285,8 +285,8 @@ export function BillingClient() {
               </h1>
               <span className="hidden rounded-full border border-border/80 bg-card/80 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
                 {zh
-                  ? "學期通行證／月費 Pro／應急包 · 1 點預檢 / 5 點改寫"
-                  : "Semester Pass / Monthly Pro / Packs · 1 cr detect / 5 cr rewrite"}
+                  ? "透明計費：AI 預檢 1 點 · 自動改寫 5 點 · 點數包永久有效"
+                  : "1 cr AI Pre-screen · 5 cr Rewrite · Credit packs never expire"}
               </span>
             </div>
           </div>
@@ -597,15 +597,15 @@ export function BillingClient() {
                 </div>
                 <span className="rounded-full bg-background/15 px-2.5 py-0.5 text-[11px] font-medium">
                   {zh
-                    ? "180 日跨學期有效 · 出錯自動退點"
-                    : "Valid 180 days · Auto-refund on error"}
+                    ? "點數包永久有效 · 系統故障全額退點"
+                    : "Credit packs never expire · Auto-refund on error"}
                 </span>
               </div>
               {!user.hasPurchased ? (
                 <p className="mt-1.5 text-xs text-background/75">
                   {zh
-                    ? "首購禮遇已自動啟用：首次購買「月費 Pro HK$78/月」首月加送 +5 點（共 35 點），「學期通行證 HK$188」加送 +10 點（共 100 點），無需輸入優惠碼。"
-                    : "First-purchase bonus active: +5 credits on Monthly Pro (HK$78/mo → 35 credits) and +10 on Semester Pass (HK$188 → 100 credits) automatically."}
+                    ? "首購禮遇已自動啟用：首次訂閱「Pro 月費 HK$58/月」首月加送 +5 點（共 35 點），「70 點學期大包 HK$128」加送 +5 點（共 75 點），無需輸入優惠碼。"
+                    : "First-purchase bonus active: +5 credits on Pro Monthly (HK$58/mo → 35 credits) and +5 on 70-Credit Semester Pack (HK$128 → 75 credits) automatically."}
                 </p>
               ) : null}
             </div>
