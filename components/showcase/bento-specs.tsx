@@ -141,8 +141,8 @@ export function BentoSpecs() {
               <div className="mt-5">
                 <p className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   {zh
-                    ? "複查未達 <20% 目標，自動退回 3–5 點。"
-                    : "Misses <20% after rewrite? 3–5 credits auto-refunded."}
+                    ? "複查未達 <20% 目標，自動退回 2–5 點。"
+                    : "Misses <20% after rewrite? 2–5 credits auto-refunded."}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {zh

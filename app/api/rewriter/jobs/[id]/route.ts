@@ -82,14 +82,41 @@ export async function GET(
       user &&
       payload.status === "done" &&
       payload.result &&
+      payload.result.selection === "already_turnitin_safe"
+    ) {
+      await creditWallet(
+        user.id,
+        CREDIT_RULES.rewriterAlreadySafeRefund,
+        "refund",
+        `rw_already_safe:${params.id}`,
+        "Draft already inside safe margin (charged 1-credit pre-screen only)"
+      ).catch(() => {});
+
+      payload.guarantee_refund = CREDIT_RULES.rewriterAlreadySafeRefund;
+      return NextResponse.json(payload, {
+        headers: { "cache-control": "no-store" },
+      });
+    }
+
+    if (
+      user &&
+      payload.status === "done" &&
+      payload.result &&
       payload.result.selection !== "already_turnitin_safe" &&
       !payload.result.after.triage_pass
     ) {
-      const lt20 = Number(payload.result.after.p_turnitin_lt20 ?? 0);
-      const refundAmount =
-        lt20 < 0.35
-          ? CREDIT_RULES.rewriterFullRefund
-          : CREDIT_RULES.rewriterPartialRefund;
+      const beforeLt20 = Number(payload.result.before?.p_turnitin_lt20 ?? 0);
+      const afterLt20 = Number(payload.result.after.p_turnitin_lt20 ?? 0);
+      const beforeTail = Number(payload.result.before?.raw_p90 ?? 100);
+      const afterTail = Number(payload.result.after.raw_p90 ?? 100);
+      // Prevent free-riding when a usable, materially improved DOCX is delivered:
+      // full 5-credit refund applies ONLY if the engine failed to lower risk at all;
+      // otherwise refund 2 credits (net 3 credits) as fair unmet-target protection.
+      const meaningfulImprovement =
+        afterLt20 >= beforeLt20 + 0.05 || afterTail <= beforeTail - 8;
+      const refundAmount = meaningfulImprovement
+        ? CREDIT_RULES.rewriterPartialRefund
+        : CREDIT_RULES.rewriterFullRefund;
 
       await creditWallet(
         user.id,
@@ -97,8 +124,8 @@ export async function GET(
         "refund",
         `rw_guarantee:${params.id}`,
         refundAmount === CREDIT_RULES.rewriterFullRefund
-          ? "Unmet <20% target full credit protection refund"
-          : "Unmet <20% target partial credit protection refund"
+          ? "No material risk reduction — full credit protection refund"
+          : "Meaningful risk reduction but unmet <20% target — partial credit protection refund"
       ).catch(() => {});
 
       payload.guarantee_refund = refundAmount;

@@ -32,7 +32,8 @@ export const CREDIT_RULES = {
   referralBonusEach: 3,
   detectorCost: 1,
   rewriterCost: 5,
-  rewriterPartialRefund: 3,
+  rewriterPartialRefund: 2,
+  rewriterAlreadySafeRefund: 4,
   rewriterFullRefund: 5,
 } as const;
 

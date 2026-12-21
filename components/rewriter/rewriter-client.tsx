@@ -383,10 +383,10 @@ export function RewriterClient() {
       pollRef.current = setTimeout(() => poll(id, activeFileName), 3000);
     } catch {
       pollFailCountRef.current += 1;
-      if (pollFailCountRef.current <= 4) {
+      if (pollFailCountRef.current <= 10) {
         pollRef.current = setTimeout(
           () => poll(id, activeFileName),
-          3000 * pollFailCountRef.current
+          Math.min(12000, 2500 * pollFailCountRef.current)
         );
         return;
       }
@@ -956,8 +956,8 @@ export function RewriterClient() {
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
                           {locale === "zh"
-                            ? "改完未達 <20% 安全線自動退回 3–5 點"
-                            : "3–5 credits auto-refunded if <20% is not met"}
+                            ? "改完未達 <20% 安全線自動退回 2–5 點"
+                            : "2–5 credits auto-refunded if <20% is not met"}
                         </p>
                       </div>
                     </li>
@@ -1103,9 +1103,13 @@ export function RewriterClient() {
                 {refundedCredits > 0 ? (
                   <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    {locale === "zh"
-                      ? `達標保障生效：未達 <20% 安全線，系統已自動退回 ${refundedCredits} 點至你的錢包。`
-                      : `Target guarantee applied: ${refundedCredits} credits were automatically refunded to your wallet.`}
+                    {outcome === "already_safe"
+                      ? locale === "zh"
+                        ? `無須改寫退點：原稿已在安全線內，系統已退回 ${refundedCredits} 點（僅收 1 點預檢費）。`
+                        : `Already safe: ${refundedCredits} credits refunded (1 credit pre-screen fee only).`
+                      : locale === "zh"
+                        ? `達標保障生效：未達 <20% 安全線，系統已自動退回 ${refundedCredits} 點至你的錢包。`
+                        : `Target guarantee applied: ${refundedCredits} credits were automatically refunded to your wallet.`}
                   </p>
                 ) : null}
               </div>

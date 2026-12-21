@@ -68,7 +68,7 @@ export const rewriterCopy = {
       elapsed: "已用",
       seconds: "秒",
       round: "第 {step} / {total} 輪",
-      eta: "通常需要 3–8 分鐘，請保持此頁開啟。",
+      eta: "通常需要 1–3 分鐘，請保持此頁開啟。",
       stages: {
         analyzing: "讀取文件結構",
         scoring: "檢測原稿，找出高風險段落",
@@ -215,7 +215,7 @@ export const rewriterCopy = {
       elapsed: "Elapsed",
       seconds: "s",
       round: "Round {step} of {total}",
-      eta: "Usually 3–8 minutes. Please keep this page open.",
+      eta: "Usually 1–3 minutes. Please keep this page open.",
       stages: {
         analyzing: "Reading the document structure",
         scoring: "Scoring the original and finding risky paragraphs",
