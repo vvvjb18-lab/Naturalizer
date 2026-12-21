@@ -174,10 +174,11 @@ export const REWRITE_PRICING = {
   detectorMaxWords: 2000,
 } as const;
 
-export type PricingPlanId = "single_pack" | "duo_pack" | "final_pack";
+export type PricingPlanId = "single_pack" | "monthly_pro" | "semester_pass";
 
 export interface PricingPlanMeta {
   id: PricingPlanId;
+  billingMode: "payment" | "subscription";
   price: number;
   credits: number;
   firstTopupBonus: number;
@@ -186,33 +187,36 @@ export interface PricingPlanMeta {
 }
 
 /**
- * Flat per-action credit packs (HK$38 / HK$68 / HK$128):
+ * Academic-Cycle Hybrid Pricing (HK$48 / HK$78/mo / HK$188 Semester Pass):
  * - 1 credit = 1 full highlighted Turnitin AI pre-screen
- * - 5 credits = 1 full-essay automated rewrite (with unmet-target refund guarantee)
+ * - 5 credits = 1 full-essay automated rewrite (with 1 free same-job deep re-tune)
  */
 export const PRICING_PLANS: readonly PricingPlanMeta[] = [
   {
     id: "single_pack",
-    price: 38,
-    credits: 7,
+    billingMode: "payment",
+    price: 48,
+    credits: 10,
     firstTopupBonus: 0,
     featured: false,
     href: "/billing",
   },
   {
-    id: "duo_pack",
-    price: 68,
-    credits: 15,
-    firstTopupBonus: 2,
-    featured: true,
+    id: "monthly_pro",
+    billingMode: "subscription",
+    price: 78,
+    credits: 30,
+    firstTopupBonus: 5,
+    featured: false,
     href: "/billing",
   },
   {
-    id: "final_pack",
-    price: 128,
-    credits: 32,
-    firstTopupBonus: 3,
-    featured: false,
+    id: "semester_pass",
+    billingMode: "payment",
+    price: 188,
+    credits: 90,
+    firstTopupBonus: 10,
+    featured: true,
     href: "/billing",
   },
 ] as const;

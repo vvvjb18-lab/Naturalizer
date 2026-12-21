@@ -285,8 +285,8 @@ export function BillingClient() {
               </h1>
               <span className="hidden rounded-full border border-border/80 bg-card/80 px-2.5 py-0.5 text-[11px] text-muted-foreground sm:inline-flex">
                 {zh
-                  ? "一次買斷不續費 · 1 點預檢 / 5 點改寫"
-                  : "One-time top-up · 1 cr detect / 5 cr rewrite"}
+                  ? "學期通行證／月費 Pro／應急包 · 1 點預檢 / 5 點改寫"
+                  : "Semester Pass / Monthly Pro / Packs · 1 cr detect / 5 cr rewrite"}
               </span>
             </div>
           </div>
@@ -318,8 +318,8 @@ export function BillingClient() {
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {zh
-                ? "不按字數跳錶：1 點＝1 次全篇 Turnitin 逐句高亮預檢，5 點＝1 篇全自動降 AI 改寫（未達 <20% 自動退點保障）。支援 Apple Pay、信用卡、Alipay、WeChat Pay 與兌換碼。"
-                : "Flat per-action credits (no per-word metering): 1 credit = 1 full highlighted Turnitin pre-screen, 5 credits = 1 full automated rewrite (auto-refund protected). Supports Apple Pay, Cards, Alipay, WeChat Pay & redeem codes."}
+                ? "不按字數跳錶：1 點＝1 次全篇 Turnitin 逐句高亮預檢，5 點＝1 篇全自動降 AI 改寫（未達 <20% 免費同稿重試一次）。支援 AlipayHK、Apple Pay、信用卡與 WeChat Pay。"
+                : "Flat per-action credits: 1 credit = 1 full highlighted Turnitin pre-screen, 5 credits = 1 full automated rewrite (1 free same-draft re-tune if <20% not met). Supports AlipayHK, Apple Pay, Cards & WeChat Pay."}
             </p>
           </div>
         ) : null}
@@ -604,8 +604,8 @@ export function BillingClient() {
               {!user.hasPurchased ? (
                 <p className="mt-1.5 text-xs text-background/75">
                   {zh
-                    ? "首充禮遇已自動啟用：首次購買「雙篇無憂包 HK$68」送 +2 點（共 17 點），「期末衝刺包 HK$128」送 +3 點（共 35 點），無需輸入優惠碼。"
-                    : "First top-up bonus active: +2 bonus credits on Two-Essay Pass (HK$68 → 17 credits) and +3 on Final-Week Pack (HK$128 → 35 credits) automatically."}
+                    ? "首購禮遇已自動啟用：首次購買「月費 Pro HK$78/月」首月加送 +5 點（共 35 點），「學期通行證 HK$188」加送 +10 點（共 100 點），無需輸入優惠碼。"
+                    : "First-purchase bonus active: +5 credits on Monthly Pro (HK$78/mo → 35 credits) and +10 on Semester Pass (HK$188 → 100 credits) automatically."}
                 </p>
               ) : null}
             </div>
@@ -643,12 +643,23 @@ export function BillingClient() {
                       <span className="text-4xl font-semibold tabular-nums tracking-tight text-foreground">
                         HK${pack.priceHkd}
                       </span>
+                      {pack.billingMode === "subscription" ? (
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {zh ? "/ 月" : "/ mo"}
+                        </span>
+                      ) : null}
                       <span className="text-xs font-medium text-primary">
                         {pack.credits}
                         {!user.hasPurchased && pack.firstTopupBonus > 0
                           ? ` + ${pack.firstTopupBonus}`
                           : ""}{" "}
-                        {zh ? "點" : "credits"}
+                        {zh
+                          ? pack.billingMode === "subscription"
+                            ? "點/月"
+                            : "點"
+                          : pack.billingMode === "subscription"
+                            ? "cr/mo"
+                            : "credits"}
                       </span>
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
@@ -668,7 +679,13 @@ export function BillingClient() {
                     ) : (
                       <Sparkles className="h-4 w-4" />
                     )}
-                    {zh ? "Stripe 安全充值" : "Top up with Stripe"}
+                    {pack.billingMode === "subscription"
+                      ? zh
+                        ? "訂閱月費 Pro"
+                        : "Subscribe Monthly Pro"
+                      : zh
+                        ? "Stripe 安全結帳"
+                        : "Checkout with Stripe"}
                   </Button>
                 </Card>
               ))}

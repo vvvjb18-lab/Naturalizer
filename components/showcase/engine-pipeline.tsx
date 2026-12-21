@@ -284,8 +284,8 @@ export function EnginePipeline() {
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     <span>
                       {zh
-                        ? "若獨立複查未達 <20% 安全目標，系統自動退回 2–5 點至錢包。"
-                        : "If independent verification misses <20%, 2–5 credits auto-refund."}
+                        ? "若改寫後未達 <20% 安全目標，可一鍵免費深度重試同稿一次（0 點）。"
+                        : "If a rewrite misses <20%, run 1 free deep re-tune on the same draft (0 credits)."}
                     </span>
                   </div>
                 </div>

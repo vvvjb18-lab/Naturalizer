@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { fulfillStripeTopup } from "@/lib/billing/store";
+import { getCreditPack } from "@/lib/billing/packs";
+import { creditWallet, fulfillStripeTopup } from "@/lib/billing/store";
 import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
 
 export const runtime = "nodejs";
@@ -61,6 +62,44 @@ export async function POST(request: Request) {
             err instanceof Error ? err.message : "fulfillment_failed";
           return NextResponse.json({ error: message }, { status: 500 });
         }
+      }
+    }
+  }
+
+  // Monthly Pro subscription auto-renewal (billing_reason === "subscription_cycle")
+  if (event.type === "invoice.paid") {
+    const invoice = event.data.object as Stripe.Invoice & {
+      subscription?: string | { id: string } | null;
+      parent?: {
+        subscription_details?: {
+          subscription?: string | { id: string } | null;
+        } | null;
+      } | null;
+    };
+    const rawSub =
+      invoice.parent?.subscription_details?.subscription ??
+      invoice.subscription ??
+      null;
+    if (invoice.billing_reason === "subscription_cycle" && rawSub) {
+      try {
+        const subId = typeof rawSub === "string" ? rawSub : rawSub.id;
+        const sub = await getStripe().subscriptions.retrieve(subId);
+        const userId = sub.metadata?.userId;
+        const packId = sub.metadata?.packId || "monthly_pro";
+        const pack = getCreditPack(packId);
+        if (userId && pack) {
+          await creditWallet(
+            userId,
+            pack.credits,
+            "stripe_topup",
+            `stripe_inv:${invoice.id}`,
+            `Monthly Pro renewal · ${pack.name.en} (+${pack.credits})`
+          );
+        }
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "renewal_fulfillment_failed";
+        return NextResponse.json({ error: message }, { status: 500 });
       }
     }
   }

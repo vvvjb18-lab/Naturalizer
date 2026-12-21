@@ -10,10 +10,10 @@ export const rewriterCopy = {
     nav: "AI 改寫",
     page: {
       eyebrow: "全自動降 AI 改寫",
-      badge: "劃一 5 點 · 未達標自動退點",
+      badge: "劃一 5 點 · 未達標免費深度重試",
       title: "上載論文，自動調整高風險段落。",
       description:
-        "僅改寫高風險段落，自動鎖定數字、APA 引用與 Word 排版。完成後附獨立模型複查對比，未達 <20% 目標自動退回點數。",
+        "僅改寫高風險段落，自動鎖定數字、APA 引用與 Word 排版。若完成後仍未達 <20% 目標，可於同稿免費深度重試一次。",
     },
     form: {
       title: "上載稿件",
@@ -29,7 +29,7 @@ export const rewriterCopy = {
       terms: "服務條款",
       and: "及",
       privacy: "私隱政策",
-      testNote: "劃一 5 點 · 未達標自動退點",
+      testNote: "劃一 5 點 · 未達標同稿免費重試一次",
     },
     flow: {
       title: "自動處理步驟",
@@ -153,10 +153,10 @@ export const rewriterCopy = {
     nav: "AI rewrite",
     page: {
       eyebrow: "Automated AI Rewriter",
-      badge: "Flat 5 credits · Auto-refund protected",
+      badge: "Flat 5 credits · Free Deep Re-Tune",
       title: "Upload your draft. Lower AI risk automatically.",
       description:
-        "Rewrites only high-risk paragraphs while locking numbers, citations, and Word layout — protected by automatic credit refund if <20% is not reached.",
+        "Rewrites only high-risk paragraphs while locking numbers, citations, and Word layout — includes 1 free deep re-tune on the same draft if <20% is not reached.",
     },
     form: {
       title: "Upload your draft",
@@ -173,7 +173,7 @@ export const rewriterCopy = {
       terms: "Terms",
       and: "and",
       privacy: "Privacy Policy",
-      testNote: "Flat 5 credits · Auto-refund if <20% not met",
+      testNote: "Flat 5 credits · 1 free re-tune if <20% not met",
     },
     flow: {
       title: "How it runs",

@@ -134,20 +134,20 @@ export function BentoSpecs() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                   <ShieldCheck className="h-4 w-4" />
-                  {zh ? "未達標自動退點保障" : "UNMET-TARGET AUTO-REFUND"}
+                  {zh ? "同稿免費深度重試保障" : "FREE SAME-DRAFT RE-TUNE"}
                 </span>
                 <Clock3 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               </div>
               <div className="mt-5">
                 <p className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   {zh
-                    ? "複查未達 <20% 目標，自動退回 2–5 點。"
-                    : "Misses <20% after rewrite? 2–5 credits auto-refunded."}
+                    ? "未達 <20% 目標，同稿免費深度重試一次。"
+                    : "Misses <20% after rewrite? 1 free deep re-tune."}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {zh
-                    ? "系統執行自動改寫後，若獨立複查仍未達 <20% 安全目標，或遇到伺服器異常，點數會即時自動退回你的帳戶錢包，無須人工申請。"
-                    : "If independent post-check does not pass <20% or a system error occurs, credits are returned automatically to your wallet."}
+                    ? "系統執行自動改寫後，若仍未達 <20% 安全目標，可於結果頁一鍵免費深度重試同份稿件一次（0 點）；如遇系統異常則全額退回點數。"
+                    : "If a rewrite misses <20%, unlock 1 free deep re-tune pass on the same draft (0 credits). System errors are automatically refunded in full."}
                 </p>
               </div>
             </Card>

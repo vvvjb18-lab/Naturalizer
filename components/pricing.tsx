@@ -46,20 +46,20 @@ export function Pricing() {
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {zh
-                ? "折合僅 HK$3.7–$5.4／次（坊間 Turnitin 約 HK$45）"
-                : "HK$3.7–$5.4 / check (vs ~HK$45 resellers)"}
+                ? "低至 HK$1.88／次（坊間 Turnitin 代查約 HK$45）"
+                : "As low as HK$1.88 / check (vs ~HK$45 resellers)"}
             </p>
           </div>
           <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-center">
             <p className="text-xs font-semibold text-foreground">
               {zh
-                ? "5 點 ＝ 1 篇全自動改寫（含未達標退點保障）"
-                : "5 credits = 1 full automated rewrite (refund-protected)"}
+                ? "5 點 ＝ 1 篇全自動改寫（含免費深度重試保障）"
+                : "5 credits = 1 full automated rewrite (free re-tune included)"}
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {zh
-                ? "不按字數跳錶 · 改後未進 <20% 自動退回點數"
-                : "Flat per essay · auto-refund if <20% target is not met"}
+                ? "不按字數跳錶 · 未達 <20% 可同稿免費深度重試 1 次"
+                : "Flat per essay · 1 free same-draft deep re-tune if <20% not met"}
             </p>
           </div>
         </div>
@@ -101,7 +101,11 @@ export function Pricing() {
                       HK${plan.price}
                     </span>
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                      {copy.pricing.testPriceTag}
+                      {plan.billingMode === "subscription"
+                        ? zh
+                          ? "每月續訂"
+                          : "/ month"
+                        : copy.pricing.testPriceTag}
                     </span>
                   </div>
 

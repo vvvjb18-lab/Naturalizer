@@ -131,6 +131,8 @@ export function RewriterClient() {
   const [elapsed, setElapsed] = useState(0);
   const [result, setResult] = useState<RewriterSummary | null>(null);
   const [refundedCredits, setRefundedCredits] = useState(0);
+  const [retuneBusy, setRetuneBusy] = useState(false);
+  const [retuneUsed, setRetuneUsed] = useState(false);
   const [savedFileName, setSavedFileName] = useState<string | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -248,7 +250,54 @@ export function RewriterClient() {
     setElapsed(0);
     setResult(null);
     setRefundedCredits(0);
+    setRetuneBusy(false);
+    setRetuneUsed(false);
     if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function triggerFreeRetune() {
+    if (!jobId || busy || retuneBusy || retuneUsed) return;
+    setError("");
+    setRetuneBusy(true);
+    try {
+      const response = await fetch(`/api/rewriter/jobs/${jobId}/retune`, {
+        method: "POST",
+      });
+      const payload = (await response.json().catch(() => null)) as
+        | (ErrorPayload & { job_id?: string; position?: number })
+        | null;
+      if (!response.ok || !payload?.job_id) {
+        setError(resolveError(payload?.error || "generic", payload));
+        return;
+      }
+      setRetuneUsed(true);
+      setResult(null);
+      setRefundedCredits(0);
+      setJobId(payload.job_id);
+      setStage(null);
+      setStageInfo({});
+      setPosition(payload.position ?? 0);
+      setElapsed(0);
+      setStatus("queued");
+      startedRef.current = Date.now();
+      pollFailCountRef.current = 0;
+      const activeName = savedFileName || file?.name || "document.docx";
+      writeSavedRewriter({
+        jobId: payload.job_id,
+        fileName: activeName,
+        startedAt: startedRef.current,
+        status: "queued",
+        elapsed: 0,
+        result: null,
+        refundedCredits: 0,
+        savedAt: Date.now(),
+      });
+      poll(payload.job_id, activeName);
+    } catch {
+      setError(copy.errors.detector_unreachable);
+    } finally {
+      setRetuneBusy(false);
+    }
   }
 
   async function submit() {
@@ -910,7 +959,7 @@ export function RewriterClient() {
                       {locale === "zh" ? "改寫準備狀態" : "Rewrite Summary"}
                     </h3>
                     <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
-                      {locale === "zh" ? "未達標退點" : "Auto-refund"}
+                      {locale === "zh" ? "免費重試保障" : "Free Re-Tune"}
                     </span>
                   </div>
 
@@ -951,13 +1000,13 @@ export function RewriterClient() {
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-foreground">
                           {locale === "zh"
-                            ? "一口價 5 點 · 達標保障"
-                            : "Flat 5 credits · Target guarantee"}
+                            ? "一口價 5 點 · 同稿免費重試"
+                            : "Flat 5 credits · Free Re-Tune"}
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
                           {locale === "zh"
-                            ? "改完未達 <20% 安全線自動退回 2–5 點"
-                            : "2–5 credits auto-refunded if <20% is not met"}
+                            ? "若改後仍未達 <20%，可免費深度重試同稿 1 次（0 點）"
+                            : "1 free deep re-tune on the same draft if <20% is not met"}
                         </p>
                       </div>
                     </li>
@@ -1108,14 +1157,34 @@ export function RewriterClient() {
                         ? `無須改寫退點：原稿已在安全線內，系統已退回 ${refundedCredits} 點（僅收 1 點預檢費）。`
                         : `Already safe: ${refundedCredits} credits refunded (1 credit pre-screen fee only).`
                       : locale === "zh"
-                        ? `達標保障生效：未達 <20% 安全線，系統已自動退回 ${refundedCredits} 點至你的錢包。`
-                        : `Target guarantee applied: ${refundedCredits} credits were automatically refunded to your wallet.`}
+                        ? `系統異常已自動退回 ${refundedCredits} 點至你的錢包。`
+                        : `${refundedCredits} credits were automatically refunded due to a system error.`}
                   </p>
+                ) : null}
+                {outcome === "partial" && !retuneUsed && jobId ? (
+                  <div className="mt-3">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={retuneBusy}
+                      onClick={triggerFreeRetune}
+                      className="rounded-full"
+                    >
+                      {retuneBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {locale === "zh"
+                        ? "免費深度重試一次（0 點）"
+                        : "Run 1 Free Deep Re-Tune (0 credits)"}
+                    </Button>
+                  </div>
                 ) : null}
               </div>
             </div>
 
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
               <Card className="p-5 shadow-none">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-foreground">
@@ -1189,48 +1258,6 @@ export function RewriterClient() {
                       width: `${Math.max(
                         (result.after.raw_p90 ?? 0) > 0 ? 2 : 0,
                         Math.min(100, result.after.raw_p90 ?? 0)
-                      )}%`,
-                    }}
-                  />
-                </div>
-              </Card>
-
-              <Card className="p-5 shadow-none">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-foreground">
-                    {copy.result.metrics.independent}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {copy.result.metrics.independentHint}
-                  </span>
-                </div>
-                <div className="mt-4 flex items-baseline gap-2.5 tabular-nums">
-                  <span className="text-sm text-muted-foreground">
-                    {percent(result.independent.before)}
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span className="text-3xl font-semibold tracking-tight text-foreground">
-                    {percent(result.independent.after)}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {copy.result.metrics.before} → {copy.result.metrics.after}
-                </p>
-                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={cn(
-                      "h-full rounded-full",
-                      (result.independent.after ?? 1) < 0.35
-                        ? "bg-primary"
-                        : "bg-blue-600"
-                    )}
-                    style={{
-                      width: `${Math.max(
-                        (result.independent.after ?? 0) > 0 ? 2 : 0,
-                        Math.min(100, (result.independent.after ?? 0) * 100)
                       )}%`,
                     }}
                   />

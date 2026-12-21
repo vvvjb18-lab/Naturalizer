@@ -43,9 +43,10 @@ export async function POST(request: Request) {
 
   const origin = resolveOrigin(request);
   const stripe = getStripe();
+  const isSub = pack.billingMode === "subscription";
 
   const baseParams: Stripe.Checkout.SessionCreateParams = {
-    mode: "payment",
+    mode: isSub ? "subscription" : "payment",
     customer_email: user.email,
     client_reference_id: user.id,
     line_items: [
@@ -54,8 +55,9 @@ export async function POST(request: Request) {
         price_data: {
           currency: "hkd",
           unit_amount: pack.unitAmountCents,
+          ...(isSub ? { recurring: { interval: "month" } } : {}),
           product_data: {
-            name: `Naturalizer · ${pack.name.zh} (${pack.credits} Credits)`,
+            name: `Naturalizer · ${pack.name.zh} (${pack.credits} Credits${isSub ? "/mo" : ""})`,
             description: pack.summary.zh,
           },
         },
@@ -66,19 +68,34 @@ export async function POST(request: Request) {
       packId: pack.id,
       credits: String(pack.credits),
     },
+    ...(isSub
+      ? {
+          subscription_data: {
+            metadata: {
+              userId: user.id,
+              packId: pack.id,
+              credits: String(pack.credits),
+            },
+          },
+        }
+      : {}),
     success_url: `${origin}/billing?status=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/billing?status=cancelled`,
   };
 
   try {
-    // Stripe Checkout automatically presents all payment methods enabled in the
-    // Stripe Dashboard for HKD (Apple Pay, Google Pay, Cards, Alipay, WeChat Pay).
-    const session = await stripe.checkout.sessions.create({
-      ...baseParams,
-      payment_method_options: {
-        wechat_pay: { client: "web" },
-      },
-    });
+    // One-time packs/passes enable AlipayHK + WeChat Pay + Cards/Apple Pay;
+    // Monthly subscriptions use Card / Apple Pay / Google Pay (Stripe AlipayHK is one-time only).
+    const session = await stripe.checkout.sessions.create(
+      isSub
+        ? baseParams
+        : {
+            ...baseParams,
+            payment_method_options: {
+              wechat_pay: { client: "web" },
+            },
+          }
+    );
 
     return NextResponse.json({ url: session.url, sessionId: session.id });
   } catch {

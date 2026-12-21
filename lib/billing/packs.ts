@@ -1,22 +1,34 @@
 /**
- * Single source of truth for Flat Per-Action Tokenomics & Stripe HKD Packs.
+ * Single source of truth for Naturalizer Academic-Cycle Hybrid Pricing (HKD):
  *
- * Designed from behavioral-economics principles (eliminating the Taxi-Meter
- * Effect of per-word metering while keeping Stripe HK fee overhead < 10%):
- * - 1 credit = 1 full-document Turnitin AI pre-screen + sentence highlight report
- * - 5 credits = 1 full-essay automated rewrite (flat rate, with unmet-target
- *   automatic credit refund guarantee)
+ * Designed for sustainable recurring revenue & HK payment rails:
+ * - Emergency Pack (HK$48 one-time, 10 credits): high-margin entry anchor (AlipayHK / Card)
+ * - Monthly Pro (HK$78/mo auto-renew, 30 credits/mo): recurring MRR (Card / Apple Pay)
+ * - Semester Pass (HK$188 one-time 120-day pass, 90 credits): Hero tier matching HK Term 1/2
+ *   and 100% compatible with AlipayHK one-time checkout
+ *
+ * Zero automatic wallet-credit refunds on completed rewrites:
+ * - System crash / error -> full 5-credit refund
+ * - Draft already safe (no edits needed) -> 4-credit refund (net 1-credit pre-screen)
+ * - Completed rewrite misses <20% -> 0 wallet refund; user gets 1 Free Same-Job Deep Re-Tune
  */
 
-export type CreditPackId = "single_pack" | "duo_pack" | "final_pack";
+export type CreditPackId =
+  | "single_pack"
+  | "monthly_pro"
+  | "semester_pass"
+  | "duo_pack"
+  | "final_pack";
 
 export interface CreditPack {
   id: CreditPackId;
-  /** HKD integer price (e.g. 38, 68, 128). */
+  /** "payment" for one-time packs/passes; "subscription" for monthly recurring. */
+  billingMode: "payment" | "subscription";
+  /** HKD integer price (e.g. 48, 78, 188). */
   priceHkd: number;
   /** Stripe unit_amount in HK cents. */
   unitAmountCents: number;
-  /** Base credits granted on purchase. */
+  /** Base credits granted per purchase / billing cycle. */
   credits: number;
   /** Extra bonus credits on a user's very first purchase of this pack. */
   firstTopupBonus: number;
@@ -32,7 +44,6 @@ export const CREDIT_RULES = {
   referralBonusEach: 3,
   detectorCost: 1,
   rewriterCost: 5,
-  rewriterPartialRefund: 2,
   rewriterAlreadySafeRefund: 4,
   rewriterFullRefund: 5,
 } as const;
@@ -40,50 +51,59 @@ export const CREDIT_RULES = {
 export const CREDIT_PACKS: readonly CreditPack[] = [
   {
     id: "single_pack",
-    priceHkd: 38,
-    unitAmountCents: 3800,
-    credits: 7,
+    billingMode: "payment",
+    priceHkd: 48,
+    unitAmountCents: 4800,
+    credits: 10,
     firstTopupBonus: 0,
     featured: false,
-    name: { zh: "單篇救急包", en: "Single Essay Pack" },
-    badge: { zh: "比坊間單次更平", en: "Starter" },
+    name: { zh: "單篇應急包", en: "Emergency Pack" },
+    badge: { zh: "一次買斷 · 180 日有效", en: "One-time · 180 days" },
     summary: {
-      zh: "7 點 · 可查 7 次逐句高亮預檢，或 1 篇全自動改寫 (5 點)＋2 次複檢",
-      en: "7 credits · 7 highlighted AI checks, or 1 full rewrite (5) + 2 checks",
+      zh: "10 點（HK$4.8/點）· 夠 1 篇全自動改寫＋5 次逐句高亮預檢 · 支援 AlipayHK／信用卡",
+      en: "10 credits (HK$4.8/cr) · 1 full rewrite + 5 highlighted checks · AlipayHK / Card",
     },
   },
   {
-    id: "duo_pack",
-    priceHkd: 68,
-    unitAmountCents: 6800,
-    credits: 15,
-    firstTopupBonus: 2,
-    featured: true,
-    name: { zh: "雙篇無憂包", en: "Two-Essay Pass" },
-    badge: { zh: "最抵推薦 · 首充送 2 點", en: "Best Value · +2 First Top-up" },
-    summary: {
-      zh: "15 點（首充共 17 點）· 夠處理 2–3 篇論文＋多次反覆預檢",
-      en: "15 credits (17 first time) · covers 2–3 essays + repeated checks",
-    },
-  },
-  {
-    id: "final_pack",
-    priceHkd: 128,
-    unitAmountCents: 12800,
-    credits: 32,
-    firstTopupBonus: 3,
+    id: "monthly_pro",
+    billingMode: "subscription",
+    priceHkd: 78,
+    unitAmountCents: 7800,
+    credits: 30,
+    firstTopupBonus: 5,
     featured: false,
-    name: { zh: "期末衝刺包", en: "Final-Week / Group Pack" },
-    badge: { zh: "碩士 / 3 人夾單", en: "Master's / Group Buy" },
+    name: { zh: "月費 Pro 方案", en: "Monthly Pro" },
+    badge: { zh: "每月自動入帳 · 隨時取消", en: "Auto-renew · Cancel anytime" },
     summary: {
-      zh: "32 點（首充共 35 點）· 適合 FYP、碩士論文或 2–3 位同學夾單",
-      en: "32 credits (35 first time) · ideal for FYP, Master's, or group sharing",
+      zh: "每月 30 點（首月送 5 點共 35 點 · HK$2.6/點）· 適合每月多篇功課 · 支援信用卡／Apple Pay",
+      en: "30 credits/mo (+5 first month · HK$2.6/cr) · Ideal for regular coursework · Card / Apple Pay",
+    },
+  },
+  {
+    id: "semester_pass",
+    billingMode: "payment",
+    priceHkd: 188,
+    unitAmountCents: 18800,
+    credits: 90,
+    firstTopupBonus: 10,
+    featured: true,
+    name: { zh: "學期通行證", en: "Semester Pass" },
+    badge: { zh: "最抵主推 · 折合 HK$47/月", en: "Best Value · HK$47/mo eff." },
+    summary: {
+      zh: "90 點（首購共 100 點 · HK$1.88/點）· 覆蓋整學期論文＋FYP · 支援 AlipayHK／信用卡",
+      en: "90 credits (100 first time · HK$1.88/cr) · Covers full term + FYP · AlipayHK / Card",
     },
   },
 ] as const;
 
+const LEGACY_PACK_ALIASES: Record<string, CreditPackId> = {
+  duo_pack: "monthly_pro",
+  final_pack: "semester_pass",
+};
+
 export function getCreditPack(id: string): CreditPack | null {
-  return CREDIT_PACKS.find((p) => p.id === id) ?? null;
+  const resolved = LEGACY_PACK_ALIASES[id] ?? id;
+  return CREDIT_PACKS.find((p) => p.id === resolved) ?? null;
 }
 
 export function isBillingEnforced(): boolean {
