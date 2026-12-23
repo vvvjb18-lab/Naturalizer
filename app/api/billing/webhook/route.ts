@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { getCreditPack } from "@/lib/billing/packs";
-import { creditWallet, fulfillStripeTopup } from "@/lib/billing/store";
+import { GACHA_CREDIT, getCreditPack } from "@/lib/billing/packs";
+import {
+  creditWallet,
+  fulfillStripeGachaTopup,
+  fulfillStripeTopup,
+} from "@/lib/billing/store";
 import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
 
 export const runtime = "nodejs";
@@ -52,11 +56,22 @@ export async function POST(request: Request) {
       const packId = session.metadata?.packId;
       if (userId && packId) {
         try {
-          await fulfillStripeTopup({
-            userId,
-            packId,
-            sessionId: session.id,
-          });
+          if (packId === GACHA_CREDIT.id) {
+            const quantity = Number(session.metadata?.quantity ?? 1);
+            const bonusCredits = Number(session.metadata?.bonusCredits ?? 0);
+            await fulfillStripeGachaTopup({
+              userId,
+              sessionId: session.id,
+              quantity,
+              bonusCredits,
+            });
+          } else {
+            await fulfillStripeTopup({
+              userId,
+              packId,
+              sessionId: session.id,
+            });
+          }
         } catch (err) {
           const message =
             err instanceof Error ? err.message : "fulfillment_failed";

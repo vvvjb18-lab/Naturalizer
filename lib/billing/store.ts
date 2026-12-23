@@ -524,6 +524,59 @@ async function triggerReferralRewardIfEligible(userId: string) {
   ]);
 }
 
+export async function fulfillStripeGachaTopup(input: {
+  userId: string;
+  sessionId: string;
+  quantity: number;
+  bonusCredits: number;
+}): Promise<{ applied: boolean; balance: number }> {
+  const qty = Math.max(1, Math.min(20, Math.floor(input.quantity)));
+  const bonus = Math.max(0, Math.min(2, Math.floor(input.bonusCredits)));
+  const totalPrice = qty * 5;
+
+  const client = db();
+  const { data: user } = await client
+    .from("user_accounts")
+    .select("id, has_purchased")
+    .eq("id", input.userId)
+    .maybeSingle();
+
+  if (!user) throw new Error("user_not_found");
+
+  const main = await creditWallet(
+    input.userId,
+    qty,
+    "stripe_topup",
+    `stripe:${input.sessionId}`,
+    `單點扭蛋儲值 ×${qty} (HK$${totalPrice})`
+  );
+
+  let finalBalance = main.balance;
+
+  if (main.applied) {
+    if (bonus > 0) {
+      const bRes = await creditWallet(
+        input.userId,
+        bonus,
+        "first_topup_bonus",
+        `gacha_bonus:${input.sessionId}`,
+        `扭蛋隱藏金蛋獎勵 (+${bonus})`
+      );
+      finalBalance = bRes.balance;
+    }
+
+    if (!user.has_purchased && qty >= 3) {
+      await client
+        .from("user_accounts")
+        .update({ has_purchased: true, updated_at: new Date().toISOString() })
+        .eq("id", input.userId);
+      await triggerReferralRewardIfEligible(input.userId);
+    }
+  }
+
+  return { applied: main.applied, balance: finalBalance };
+}
+
 export async function fulfillStripeTopup(input: {
   userId: string;
   packId: string;

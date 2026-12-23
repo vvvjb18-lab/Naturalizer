@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import { GachaDispenser } from "@/components/billing/gacha-dispenser";
 import { WalletBillingIcon } from "@/components/brand-icons";
 import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,10 @@ export function BillingClient() {
   const [checkoutPack, setCheckoutPack] = useState<string | null>(null);
   const [billingMsg, setBillingMsg] = useState("");
   const [billingErr, setBillingErr] = useState("");
+  const [gachaReveal, setGachaReveal] = useState<{
+    qty: number;
+    bonus: number;
+  } | null>(null);
 
   const [redeemInput, setRedeemInput] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
@@ -79,10 +84,24 @@ export function BillingClient() {
 
     const status = searchParams.get("status");
     if (status === "success") {
+      const isGacha = searchParams.get("gacha") === "1";
+      const gQty = Number(searchParams.get("qty") ?? 0);
+      const gBonus = Number(searchParams.get("bonus") ?? 0);
+      if (isGacha && gQty > 0) {
+        setGachaReveal({ qty: gQty, bonus: Math.max(0, gBonus) });
+      }
       setBillingMsg(
-        zh
-          ? "付款已完成！點數已自動入帳（若尚未顯示請稍候數秒重新整理）。"
-          : "Payment complete! Credits have been added to your wallet."
+        isGacha && gQty > 0
+          ? zh
+            ? gBonus > 0
+              ? `扭蛋開啟成功！獲得 ${gQty} 點＋隱藏金蛋驚喜 +${gBonus} 點（共 ${gQty + gBonus} 點已入帳）。`
+              : `扭蛋開啟成功！已入帳 ${gQty} 點至你的錢包。`
+            : gBonus > 0
+              ? `Capsule opened! +${gQty} credits + ${gBonus} Golden Bonus (${gQty + gBonus} total) credited.`
+              : `Capsule opened! +${gQty} credits added to your wallet.`
+          : zh
+            ? "付款已完成！點數已自動入帳（若尚未顯示請稍候數秒重新整理）。"
+            : "Payment complete! Credits have been added to your wallet."
       );
     } else if (status === "cancelled") {
       setBillingErr(
@@ -166,7 +185,7 @@ export function BillingClient() {
     await Promise.all([loadMe(), refreshUser()]);
   }
 
-  async function handleCheckout(packId: string) {
+  async function handleCheckout(packId: string, quantity?: number) {
     setBillingErr("");
     setBillingMsg("");
     setCheckoutPack(packId);
@@ -174,7 +193,7 @@ export function BillingClient() {
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ packId }),
+        body: JSON.stringify(quantity ? { packId, quantity } : { packId }),
       });
       const json = (await res.json().catch(() => null)) as {
         url?: string;
@@ -609,6 +628,53 @@ export function BillingClient() {
                 </p>
               ) : null}
             </div>
+
+            {gachaReveal ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-gradient-to-r from-amber-500/12 via-primary/8 to-emerald-500/10 px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {zh
+                        ? gachaReveal.bonus > 0
+                          ? `🎉 抽中隱藏金蛋！共獲得 +${gachaReveal.qty + gachaReveal.bonus} 點`
+                          : `🎉 扭蛋開啟成功！獲得 +${gachaReveal.qty} 點`
+                        : gachaReveal.bonus > 0
+                          ? `Golden Capsule Unlocked! +${gachaReveal.qty + gachaReveal.bonus} credits`
+                          : `Capsule Opened! +${gachaReveal.qty} credits`}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {zh
+                        ? gachaReveal.bonus > 0
+                          ? `基礎 ${gachaReveal.qty} 點 ＋ 隱藏金蛋驚喜 +${gachaReveal.bonus} 點，已自動匯入錢包。`
+                          : "點數永久有效，隨時可用於 AI 預檢或自動改寫。"
+                        : gachaReveal.bonus > 0
+                          ? `${gachaReveal.qty} base + ${gachaReveal.bonus} golden bonus credited to your wallet.`
+                          : "Credits never expire — ready for your next scan or rewrite."}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setGachaReveal(null)}
+                  className="rounded-full text-xs"
+                >
+                  {zh ? "收下點數" : "Got it"}
+                </Button>
+              </div>
+            ) : null}
+
+            <GachaDispenser
+              zh={zh}
+              disabled={checkoutPack !== null}
+              onSpinCheckout={(quantity) =>
+                handleCheckout("gacha_credit", quantity)
+              }
+            />
 
             <div className="grid gap-5 md:grid-cols-3">
               {packs.map((pack) => (

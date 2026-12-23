@@ -34,6 +34,16 @@ export interface CreditPack {
   summary: { zh: string; en: string };
 }
 
+export const GACHA_CREDIT = {
+  id: "gacha_credit",
+  unitPriceHkd: 5,
+  unitAmountCents: 500,
+  minQty: 1,
+  maxQty: 20,
+  surpriseMinQty: 2,
+  guaranteedBonusQty: 5,
+} as const;
+
 export const CREDIT_RULES = {
   signupBonus: 2,
   eduHkBonus: 2,

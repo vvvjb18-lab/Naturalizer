@@ -1,7 +1,8 @@
+import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { getCreditPack } from "@/lib/billing/packs";
+import { GACHA_CREDIT, getCreditPack } from "@/lib/billing/packs";
 import { getCurrentUser } from "@/lib/billing/session";
 import { getStripe, isStripeConfigured } from "@/lib/billing/stripe";
 
@@ -19,6 +20,18 @@ function resolveOrigin(request: Request): string {
   return `${proto}://${host}`;
 }
 
+function rollGachaBonus(qty: number): number {
+  if (qty >= GACHA_CREDIT.guaranteedBonusQty) {
+    // Guaranteed +1 golden capsule at 5+ credits; 15% chance for +2 super golden capsule
+    return randomInt(100) < 15 ? 2 : 1;
+  }
+  if (qty >= GACHA_CREDIT.surpriseMinQty) {
+    // 30% surprise chance for +1 lucky capsule on 2–4 credits
+    return randomInt(100) < 30 ? 1 : 0;
+  }
+  return 0;
+}
+
 export async function POST(request: Request) {
   const user = getCurrentUser();
   if (!user) {
@@ -34,15 +47,75 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as {
     packId?: string;
+    quantity?: number;
   } | null;
+
+  const origin = resolveOrigin(request);
+  const stripe = getStripe();
+
+  // Stackable HK$5 single-credit Gacha checkout
+  if (body?.packId === GACHA_CREDIT.id) {
+    const rawQty = Number(body.quantity ?? 1);
+    const qty = Number.isFinite(rawQty)
+      ? Math.max(
+          GACHA_CREDIT.minQty,
+          Math.min(GACHA_CREDIT.maxQty, Math.floor(rawQty))
+        )
+      : 1;
+    const bonus = rollGachaBonus(qty);
+
+    const gachaParams: Stripe.Checkout.SessionCreateParams = {
+      mode: "payment",
+      customer_email: user.email,
+      client_reference_id: user.id,
+      line_items: [
+        {
+          quantity: qty,
+          price_data: {
+            currency: "hkd",
+            unit_amount: GACHA_CREDIT.unitAmountCents,
+            product_data: {
+              name: `Naturalizer · 單點扭蛋儲值 (${qty} Credits)`,
+              description: `HK$${GACHA_CREDIT.unitPriceHkd} / 點 · 自由疊加次數 · 永久有效`,
+            },
+          },
+        },
+      ],
+      metadata: {
+        userId: user.id,
+        packId: GACHA_CREDIT.id,
+        quantity: String(qty),
+        bonusCredits: String(bonus),
+      },
+      success_url: `${origin}/billing?status=success&gacha=1&qty=${qty}&bonus=${bonus}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/billing?status=cancelled`,
+    };
+
+    try {
+      const session = await stripe.checkout.sessions.create({
+        ...gachaParams,
+        payment_method_options: {
+          wechat_pay: { client: "web" },
+        },
+      });
+      return NextResponse.json({ url: session.url, sessionId: session.id });
+    } catch {
+      try {
+        const session = await stripe.checkout.sessions.create(gachaParams);
+        return NextResponse.json({ url: session.url, sessionId: session.id });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "stripe_checkout_failed";
+        return NextResponse.json({ error: message }, { status: 500 });
+      }
+    }
+  }
 
   const pack = body?.packId ? getCreditPack(body.packId) : null;
   if (!pack) {
     return NextResponse.json({ error: "invalid_pack" }, { status: 400 });
   }
 
-  const origin = resolveOrigin(request);
-  const stripe = getStripe();
   const isSub = pack.billingMode === "subscription";
 
   const baseParams: Stripe.Checkout.SessionCreateParams = {
@@ -84,8 +157,6 @@ export async function POST(request: Request) {
   };
 
   try {
-    // One-time packs/passes enable AlipayHK + WeChat Pay + Cards/Apple Pay;
-    // Monthly subscriptions use Card / Apple Pay / Google Pay (Stripe AlipayHK is one-time only).
     const session = await stripe.checkout.sessions.create(
       isSub
         ? baseParams

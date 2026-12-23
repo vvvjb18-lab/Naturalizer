@@ -35,6 +35,15 @@ export function Pricing() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {copy.pricing.testBanner}
           </span>
+          <Link
+            href="/billing"
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/15 dark:text-amber-300"
+          >
+            ✦{" "}
+            {zh
+              ? "或直接玩「單點扭蛋儲值」HK$5 / 點自由疊加（滿 5 點必掉金蛋）→"
+              : "Or try HK$5/credit Gacha Dispenser (stack any count, +1 bonus at 5+) →"}
+          </Link>
         </div>
 
         <div className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
